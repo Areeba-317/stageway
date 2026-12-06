@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import { Film, Upload } from 'lucide-react'
 import AppLayout from '../components/AppLayout'
+import PageHero from '../components/PageHero'
 import Input from '../components/Input'
 import Button from '../components/Button'
+import { useAuth } from '../context/AuthContext'
 import { getPortfolio, savePortfolio, uploadVideo, deleteVideo, fileUrl } from '../services/api'
 import './Portfolio.css'
-import PageHero from '../components/PageHero'
 
 const MAX_MB = 50
 const MAX_SECONDS = 30
@@ -26,8 +28,10 @@ function readDuration(file) {
 
 export default function Portfolio() {
   const fileRef = useRef(null)
+  const { user } = useAuth()
   const [form, setForm] = useState({ bio: '', age: '', languages: '', skills: '' })
   const [videos, setVideos] = useState([])
+  const [saved, setSaved] = useState(false)
   const [touched, setTouched] = useState({})
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -35,7 +39,6 @@ export default function Portfolio() {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [videoError, setVideoError] = useState('')
-  const [saved, setSaved] = useState(false)
 
   useEffect(() => {
     getPortfolio()
@@ -124,61 +127,120 @@ export default function Portfolio() {
 
   if (loading) return <AppLayout><p>Raising the curtain...</p></AppLayout>
 
+  const initials = (user?.fullName || '?').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+  const checks = [form.age !== '', langs.length > 0, form.bio.trim() !== '', toList(form.skills).length > 0, videos.length > 0]
+  const pct = Math.round((checks.filter(Boolean).length / checks.length) * 100)
+
   return (
     <AppLayout>
-      <PageHero tag="Your spotlight" title="My portfolio" subtitle="Directors see this when you apply. Make them laugh in 30 seconds." />
+      <PageHero
+        tag="Your spotlight"
+        title="My portfolio"
+        subtitle="Directors see this when you apply. Make them laugh in 30 seconds."
+      />
 
-      <form className="pf-card" onSubmit={handleSave} noValidate>
-        {message ? <p className="notice notice-success">{message}</p> : null}
-        {error ? <p className="notice notice-error" role="alert">{error}</p> : null}
+      <div className="pf-layout">
+        <aside className="pf-side">
+          <div className="pf-avatar">{initials}</div>
+          <h2 className="pf-name">{user?.fullName}</h2>
+          <p className="pf-line">{form.age ? `Age ${form.age}` : 'Add your age'}</p>
+          <div className="bv-chips">
+            {langs.map((l) => <span className="chip" key={l}>{l}</span>)}
+            {toList(form.skills).map((s) => <span className="chip chip-skill" key={s}>{s}</span>)}
+          </div>
+          <p className="pf-bio">{form.bio || 'Your bio will appear here.'}</p>
+          <div className="pf-progress"><div className="pf-progress-bar" style={{ width: `${pct}%` }} /></div>
+          <p className="pf-progress-label">Profile {pct}% complete</p>
+          <p className="pf-count"><Film size={16} /> {videos.length} video{videos.length === 1 ? '' : 's'}</p>
+        </aside>
 
-        <div className="field">
-          <label className="field-label" htmlFor="pf-bio">Bio (optional)</label>
-          <textarea id="pf-bio" className="pf-textarea" rows={4} value={form.bio}
-            placeholder="Tell directors about your acting experience"
-            onChange={update('bio')} onBlur={blur('bio')} />
-          {show('bio') ? <p className="field-message field-error">{show('bio')}</p> : null}
-        </div>
+        <div className="pf-main">
+          <form className="pf-card" onSubmit={handleSave} noValidate>
+            {message ? <p className="notice notice-success">{message}</p> : null}
+            {error ? <p className="notice notice-error" role="alert">{error}</p> : null}
 
-        <div className="pf-row">
-          <Input label="Age" type="number" value={form.age} onChange={update('age')}
-            onBlur={blur('age')} error={show('age')} />
-          <Input label="Languages" placeholder="e.g. Urdu, Punjabi, English" value={form.languages}
-            onChange={update('languages')} onBlur={blur('languages')} error={show('languages')}
-            helper="Separate with commas" />
-        </div>
-
-        <Input label="Skills (optional)" placeholder="e.g. Comedy, Improv, Mimicry" value={form.skills}
-          onChange={update('skills')} helper="Separate with commas" />
-
-        <Button type="submit" loading={saving}>Save portfolio</Button>
-      </form>
-
-      <section className="pf-card">
-        <h2 style={{ fontSize: 28 }}>Monologue videos</h2>
-        <div className="pf-drop">
-          <p style={{ margin: '0 0 12px' }}>MP4, MOV or WebM, up to {MAX_SECONDS} seconds and {MAX_MB} MB</p>
-          <input ref={fileRef} type="file" accept="video/mp4,video/quicktime,video/webm"
-            hidden onChange={handleFile} />
-          <Button variant="secondary" loading={uploading} onClick={() => fileRef.current.click()}>
-            Choose a video
-          </Button>
-        </div>
-        {videoError ? <p className="notice notice-error" role="alert">{videoError}</p> : null}
-
-        {videos.length === 0 ? <p className="page-sub" style={{ margin: 0 }}>No videos yet. The camera is ready when you are.</p> : null}
-        <div className="pf-videos">
-          {videos.map((v) => (
-            <div className="pf-video" key={v._id}>
-              <video src={fileUrl(v.url)} controls preload="metadata" />
-              <div className="pf-video-foot">
-                <span>{v.name || v.originalName || 'Monologue'}</span>
-                <button type="button" className="link-btn" onClick={() => handleDelete(v)}>Delete</button>
-              </div>
+            <div className="field">
+              <label className="field-label" htmlFor="pf-bio">Bio (optional)</label>
+              <textarea
+                id="pf-bio"
+                className="pf-textarea"
+                rows={4}
+                value={form.bio}
+                placeholder="Tell directors about your acting experience"
+                onChange={update('bio')}
+                onBlur={blur('bio')}
+              />
+              {show('bio') ? <p className="field-message field-error">{show('bio')}</p> : null}
             </div>
-          ))}
+
+            <div className="pf-row">
+              <Input
+                label="Age"
+                type="number"
+                value={form.age}
+                onChange={update('age')}
+                onBlur={blur('age')}
+                error={show('age')}
+              />
+              <Input
+                label="Languages"
+                placeholder="e.g. Urdu, Punjabi, English"
+                value={form.languages}
+                onChange={update('languages')}
+                onBlur={blur('languages')}
+                error={show('languages')}
+                helper="Separate with commas"
+              />
+            </div>
+
+            <Input
+              label="Skills (optional)"
+              placeholder="e.g. Comedy, Improv, Mimicry"
+              value={form.skills}
+              onChange={update('skills')}
+              helper="Separate with commas"
+            />
+
+            <Button type="submit" loading={saving}>Save portfolio</Button>
+          </form>
+
+          <section className="pf-card">
+            <h2 style={{ fontSize: 28 }}>Monologue videos</h2>
+            <div className="pf-drop">
+              <Upload size={30} className="pf-drop-icon" />
+              <p style={{ margin: '0 0 12px' }}>
+                MP4, MOV or WebM, up to {MAX_SECONDS} seconds and {MAX_MB} MB. Up to {MAX_VIDEOS} videos.
+              </p>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="video/mp4,video/quicktime,video/webm"
+                hidden
+                onChange={handleFile}
+              />
+              <Button variant="secondary" loading={uploading} onClick={() => fileRef.current.click()}>
+                Choose a video
+              </Button>
+            </div>
+            {videoError ? <p className="notice notice-error" role="alert">{videoError}</p> : null}
+
+            {videos.length === 0 ? (
+              <p className="page-sub" style={{ margin: 0 }}>No videos yet. The camera is ready when you are.</p>
+            ) : null}
+            <div className="pf-videos">
+              {videos.map((v) => (
+                <div className="pf-video" key={v._id}>
+                  <video src={fileUrl(v.url)} controls preload="metadata" />
+                  <div className="pf-video-foot">
+                    <span>{v.name || v.originalName || 'Monologue'}</span>
+                    <button type="button" className="link-btn" onClick={() => handleDelete(v)}>Delete</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
         </div>
-      </section>
+      </div>
     </AppLayout>
   )
 }
