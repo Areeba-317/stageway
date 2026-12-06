@@ -4,6 +4,7 @@ import AppLayout from '../components/AppLayout'
 import { getApplicants } from '../services/api'
 import './Applicants.css'
 import './MyVacancies.css'
+import PageHero from '../components/PageHero'
 
 export default function Applicants() {
   const { id } = useParams()
@@ -26,10 +27,10 @@ export default function Applicants() {
       <h1 style={{ fontSize: 36, marginTop: 8 }}>Applicants</h1>
       <p className="page-sub">{state?.title || 'Casting call'}</p>
 
-      {loading ? <p>Loading...</p> : null}
+      {loading ? <p>Raising the curtain...</p> : null}
       {error ? <p className="notice notice-error" role="alert">{error}</p> : null}
       {!loading && !error && items.length === 0 ? (
-        <div className="mv-empty"><p>No applications yet.</p></div>
+        <div className="mv-empty"><p>No applications yet. Good things take a few takes.</p></div>
       ) : null}
 
       <div className="ap-list">

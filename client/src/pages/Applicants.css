@@ -1,4 +1,5 @@
 @import './BrowseVacancies.css';
+import PageHero from '../components/PageHero'
 .ap-list { display: grid; gap: 16px; margin-top: 8px; }
 .ap-card {
   background: var(--white);

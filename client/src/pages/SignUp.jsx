@@ -7,6 +7,7 @@ import RoleCard from '../components/RoleCard'
 import Button from '../components/Button'
 import { signup } from '../services/api'
 import './SignUp.css'
+import PageHero from '../components/PageHero'
 
 const initialForm = {
   role: 'actor',
@@ -143,7 +144,6 @@ export default function SignUp() {
           onChange={update('phone')}
           onBlur={blur('phone')}
           error={show('phone')}
-          helper="Your contact number."
         />
 
         <PasswordInput

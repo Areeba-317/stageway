@@ -86,3 +86,14 @@ body {
 }
 
 .page-sub { margin: 4px 0 24px; color: var(--text-muted); }
+
+:root { --font-hand: 'Caveat', cursive; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.mv-card, .bv-card, .ap-card { border-top: 4px solid var(--gold); }
+.bv-card:nth-child(3n+2) { border-top-color: var(--crimson); }
+.bv-card:nth-child(3n) { border-top-color: var(--navy); }
+.chip:nth-child(3n+2) { background: #f3dcdc; color: var(--crimson); }
+.chip:nth-child(3n) { background: #dde3f2; color: var(--navy); }
+.bv-card:nth-child(even):hover { transform: translateY(-3px) rotate(0.4deg); }
+.bv-card:nth-child(odd):hover { transform: translateY(-3px) rotate(-0.4deg); }

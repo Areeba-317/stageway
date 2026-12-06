@@ -4,6 +4,7 @@ import AppLayout from '../components/AppLayout'
 import Button from '../components/Button'
 import { getMyVacancies, closeVacancy } from '../services/api'
 import './MyVacancies.css'
+import PageHero from '../components/PageHero'
 
 export default function MyVacancies() {
   const { state } = useLocation()
@@ -41,22 +42,18 @@ export default function MyVacancies() {
 
   return (
     <AppLayout>
-      <div className="mv-head">
-        <div>
-        <h1 style={{ fontSize: 36 }}>My vacancies</h1>
-        <p className="page-sub" style={{ marginBottom: 0 }}>Review, revise, and close your active casting calls.</p>
-        </div>
+      <PageHero tag="Welcome to your stage" title="My vacancies" subtitle="Post casting calls, review applicants, and find your next star.">
         <Button onClick={() => navigate('/director/post')}>Post a vacancy</Button>
-      </div>
+      </PageHero>
 
       {state?.saved ? <p className="notice notice-success">{state.saved}</p> : null}
       {error ? <p className="notice notice-error" role="alert">{error}</p> : null}
 
-      {loading ? <p>Loading...</p> : null}
+      {loading ? <p>Raising the curtain...</p> : null}
 
       {!loading && !error && items.length === 0 ? (
         <div className="mv-empty">
-          <p>You haven't posted any casting calls yet.</p>
+          <p>The stage is empty. Post your first casting call.</p>
           <Link to="/director/post">Post your first vacancy</Link>
         </div>
       ) : null}

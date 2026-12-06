@@ -4,6 +4,7 @@ import AppLayout from '../components/AppLayout'
 import Button from '../components/Button'
 import { getVacancies } from '../services/api'
 import './BrowseVacancies.css'
+import PageHero from '../components/PageHero'
 
 const PAGE_SIZE = 6
 const GENDER_LABEL = { any: 'Any gender', male: 'Male', female: 'Female' }
@@ -81,8 +82,7 @@ export default function BrowseVacancies() {
 
   return (
     <AppLayout>
-      <h1 style={{ fontSize: 40 }}>Casting calls</h1>
-      <p className="bv-sub">Explore open audition notices and character roles across Urdu theatre, satire, and television.</p>
+      <PageHero tag="Break a leg!" title="Casting calls" subtitle="Find the role that was written for your timing." />
 
       <div className="bv-toolbar">
         <input
@@ -116,11 +116,11 @@ export default function BrowseVacancies() {
       </div>
 
       {error ? <p className="notice notice-error" role="alert">{error}</p> : null}
-      {loading ? <p>Loading...</p> : null}
+      {loading ? <p>Raising the curtain...</p> : null}
 
       {!loading && !error && filtered.length === 0 ? (
         <div className="bv-empty">
-          <p>No casting calls match your search</p>
+          <p>Nothing on stage for that search. Try fewer filters.</p>
           <Button variant="secondary" onClick={clear}>Clear filters</Button>
         </div>
       ) : null}

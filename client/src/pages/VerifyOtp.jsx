@@ -5,6 +5,7 @@ import OTPInput from '../components/OTPInput'
 import Button from '../components/Button'
 import { verifyOtp, resendOtp } from '../services/api'
 import './Auth.css'
+import PageHero from '../components/PageHero'
 
 const empty = () => Array(6).fill('')
 

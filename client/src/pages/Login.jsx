@@ -7,6 +7,7 @@ import Button from '../components/Button'
 import { login } from '../services/api'
 import { useAuth } from '../context/AuthContext'
 import './Auth.css'
+import PageHero from '../components/PageHero'
 
 export default function Login() {
   const navigate = useNavigate()

@@ -4,6 +4,7 @@ import Input from '../components/Input'
 import Button from '../components/Button'
 import { getPortfolio, savePortfolio, uploadVideo, deleteVideo, fileUrl } from '../services/api'
 import './Portfolio.css'
+import PageHero from '../components/PageHero'
 
 const MAX_MB = 50
 const MAX_SECONDS = 30
@@ -121,12 +122,11 @@ export default function Portfolio() {
     }
   }
 
-  if (loading) return <AppLayout><p>Loading...</p></AppLayout>
+  if (loading) return <AppLayout><p>Raising the curtain...</p></AppLayout>
 
   return (
     <AppLayout>
-      <h1 style={{ fontSize: 36 }}>My portfolio</h1>
-      <p className="page-sub">Directors see this when you apply. Add a short monologue video to stand out.</p>
+      <PageHero tag="Your spotlight" title="My portfolio" subtitle="Directors see this when you apply. Make them laugh in 30 seconds." />
 
       <form className="pf-card" onSubmit={handleSave} noValidate>
         {message ? <p className="notice notice-success">{message}</p> : null}
@@ -166,7 +166,7 @@ export default function Portfolio() {
         </div>
         {videoError ? <p className="notice notice-error" role="alert">{videoError}</p> : null}
 
-        {videos.length === 0 ? <p className="page-sub" style={{ margin: 0 }}>No videos yet.</p> : null}
+        {videos.length === 0 ? <p className="page-sub" style={{ margin: 0 }}>No videos yet. The camera is ready when you are.</p> : null}
         <div className="pf-videos">
           {videos.map((v) => (
             <div className="pf-video" key={v._id}>
