@@ -7,6 +7,7 @@ import Button from '../components/Button'
 import { login } from '../services/api'
 import { useAuth } from '../context/AuthContext'
 import './Auth.css'
+import PageHero from '../components/PageHero'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -41,7 +42,9 @@ export default function Login() {
     } catch (err) {
       const data = err.response?.data
       if (err.response?.status === 403 && data?.userId) {
-        navigate('/verify-otp', { state: { userId: data.userId } })
+        navigate('/verify-otp', {
+          state: { userId: data.userId, email: form.identifier.includes('@') ? form.identifier.trim() : '' },
+        })
         return
       }
       setServerError(data?.message || 'Something went wrong. Please try again.')

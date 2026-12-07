@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { Drama } from 'lucide-react'
 import './AuthLayout.css'
 
 function CheckIcon() {
@@ -35,6 +36,7 @@ export default function AuthLayout({
 
       <main className="auth-main">
         <aside className="auth-panel">
+          <Drama className="auth-mask" size={220} strokeWidth={1} aria-hidden="true" />
           <div>
             <h2 className="auth-panel-title">
               {headingLine1}
@@ -53,7 +55,7 @@ export default function AuthLayout({
               ))}
             </ul>
           </div>
-          <p className="auth-panel-footer">Theatrical talent platform &amp; casting network</p>
+          <p className="auth-panel-footer">Timing is everything. So is a good casting call.</p>
         </aside>
 
         <section className="auth-card">{children}</section>

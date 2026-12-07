@@ -1,4 +1,5 @@
 import AppLayout from '../components/AppLayout'
+import PageHero from '../components/PageHero'
 
 export default function Placeholder({ title }) {
   return (

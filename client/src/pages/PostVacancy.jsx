@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import AppLayout from '../components/AppLayout'
 import VacancyForm from '../components/VacancyForm'
 import { createVacancy, updateVacancy } from '../services/api'
+import PageHero from '../components/PageHero'
 
 export default function PostVacancy() {
   const { state } = useLocation()

@@ -7,6 +7,7 @@ import RoleCard from '../components/RoleCard'
 import Button from '../components/Button'
 import { signup } from '../services/api'
 import './SignUp.css'
+import PageHero from '../components/PageHero'
 
 const initialForm = {
   role: 'actor',
@@ -65,7 +66,12 @@ export default function SignUp() {
         role: form.role,
       })
       navigate('/verify-otp', {
-        state: { userId: result.userId, phone: result.phone, devOtp: result.devOtp },
+        state: {
+        userId: result.userId,
+        phone: result.phone,
+        devOtp: result.devOtp,
+        email: form.email.trim().toLowerCase(),
+      },
       })
     } catch (err) {
       setServerError(err.response?.data?.message || 'Something went wrong. Please try again.')
@@ -124,6 +130,7 @@ export default function SignUp() {
           onChange={update('email')}
           onBlur={blur('email')}
           error={show('email')}
+          helper="We'll email you a verification code."
         />
 
         <Input

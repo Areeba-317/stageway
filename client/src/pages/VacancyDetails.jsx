@@ -6,6 +6,7 @@ import AppLayout from '../components/AppLayout'
 import Button from '../components/Button'
 import { getVacancies, applyToVacancy } from '../services/api'
 import './VacancyDetails.css'
+import PageHero from '../components/PageHero'
 
 export default function VacancyDetails() {
   const { id } = useParams()
@@ -39,7 +40,7 @@ export default function VacancyDetails() {
     }
   }
 
-  if (loading) return <AppLayout><p>Loading...</p></AppLayout>
+  if (loading) return <AppLayout><p>Raising the curtain...</p></AppLayout>
   if (!v) return <AppLayout><p>{error || 'This casting call was not found.'}</p></AppLayout>
 
   const expired = v.status === 'closed' || (v.deadline && new Date(v.deadline) < new Date())
@@ -69,7 +70,7 @@ export default function VacancyDetails() {
         <aside className="vd-apply">
           <h2 style={{ fontSize: 26 }}>Apply for this role</h2>
           {done ? (
-            <p className="notice notice-success">Application sent. The director will see your portfolio.</p>
+            <p className="notice notice-success">Application sent. Break a leg!</p>
           ) : expired ? (
             <p className="notice">This casting call is closed.</p>
           ) : (
