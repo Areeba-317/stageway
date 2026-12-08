@@ -1,12 +1,11 @@
-import './Portfolio.css'
-import './BrowseVacancies.css'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import AppLayout from '../components/AppLayout'
 import Button from '../components/Button'
 import { getVacancies, applyToVacancy } from '../services/api'
+import './Portfolio.css'
+import './BrowseVacancies.css'
 import './VacancyDetails.css'
-import PageHero from '../components/PageHero'
 
 export default function VacancyDetails() {
   const { id } = useParams()
@@ -34,6 +33,10 @@ export default function VacancyDetails() {
       await applyToVacancy({ vacancyId: id, note: note.trim() })
       setDone(true)
     } catch (err) {
+      if (err.response?.status === 409) {
+        setDone(true)
+        return
+      }
       setError(err.response?.data?.message || 'Something went wrong. Please try again.')
     } finally {
       setApplying(false)
@@ -44,6 +47,7 @@ export default function VacancyDetails() {
   if (!v) return <AppLayout><p>{error || 'This casting call was not found.'}</p></AppLayout>
 
   const expired = v.status === 'closed' || (v.deadline && new Date(v.deadline) < new Date())
+  const applied = done || v.applied === true
 
   return (
     <AppLayout>
@@ -69,15 +73,22 @@ export default function VacancyDetails() {
 
         <aside className="vd-apply">
           <h2 style={{ fontSize: 26 }}>Apply for this role</h2>
-          {done ? (
-            <p className="notice notice-success">Application sent. Break a leg!</p>
+          {applied ? (
+            <p className="notice notice-success">
+              {done ? 'Application sent. Break a leg!' : "You've already applied for this role."}
+            </p>
           ) : expired ? (
             <p className="notice">This casting call is closed.</p>
           ) : (
             <>
               <p className="vd-meta">Your portfolio and monologue videos are shared with the director.</p>
-              <textarea className="pf-textarea" rows={4} placeholder="Add a short note (optional)"
-                value={note} onChange={(e) => setNote(e.target.value)} />
+              <textarea
+                className="pf-textarea"
+                rows={4}
+                placeholder="Add a short note (optional)"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
               {error ? <p className="notice notice-error" role="alert">{error}</p> : null}
               <Button fullWidth loading={applying} onClick={apply}>Submit application</Button>
               <button className="link-btn" onClick={() => navigate('/actor/portfolio')}>Edit my portfolio</button>

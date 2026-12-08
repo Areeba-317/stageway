@@ -8,6 +8,7 @@ import Button from '../components/Button'
 import { signup } from '../services/api'
 import './SignUp.css'
 import PageHero from '../components/PageHero'
+import { isValidEmail, isValidPkPhone, normalizePkPhone } from '../utils/validators'
 
 const initialForm = {
   role: 'actor',
@@ -22,9 +23,8 @@ const initialForm = {
 function validate(f) {
   const e = {}
   if (!f.fullName.trim()) e.fullName = 'Enter your full name'
-  if (!/^\S+@\S+\.\S+$/.test(f.email)) e.email = 'Enter a valid email address'
-  if (!/^3\d{9}$/.test(f.phone.replace(/\s/g, '')))
-    e.phone = 'Enter a valid number, e.g. 300 1234567'
+  if (!isValidEmail(f.email)) e.email = 'Enter a real email address (not an example or test address)'
+  if (!isValidPkPhone(f.phone)) e.phone = 'Enter a valid Pakistani mobile number, e.g. 300 1234567'
   if (f.password.length < 8) e.password = 'Use at least 8 characters'
   if (f.confirm !== f.password) e.confirm = 'Passwords do not match'
   if (!f.terms) e.terms = 'Please accept the terms to continue'
@@ -51,7 +51,7 @@ export default function SignUp() {
     e.preventDefault()
     setServerError('')
     setTouched({
-      fullName: true, email: true, phone: true,
+      fullName: true, email: true, phone: normalizePkPhone(form.phone),
       password: true, confirm: true, terms: true,
     })
     if (Object.keys(errors).length > 0) return
