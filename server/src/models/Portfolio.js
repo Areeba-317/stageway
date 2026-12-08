@@ -15,6 +15,8 @@ const portfolioSchema = new mongoose.Schema({
      name: { type: String, required: true, trim: true, maxlength: 80 },
      age: { type: Number, required: true, min: 16, max: 100 },
      bio: { type: String, trim: true, maxlength: 1000, default: '' },
+     photoUrl: String,
+     photoKey: String,
      languages: { type: [String], default: [] },
      skills: { type: [String], default: [] },
      videos: { type: [videoSchema], default: [] },

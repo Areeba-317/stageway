@@ -36,8 +36,8 @@ app.use((err, req, res, next) => {
      if (err.name === 'UploadError') return res.status(400).json({ message: err.message });
      if (err instanceof multer.MulterError) {
           const messages = {
-               LIMIT_FILE_SIZE: 'Video is too large (max 50 MB)',
-               LIMIT_UNEXPECTED_FILE: 'Send the video in the "video" field',
+               LIMIT_FILE_SIZE: 'File is too large (videos max 100 MB, photos max 5 MB)',
+               LIMIT_UNEXPECTED_FILE: 'Wrong field name. Use "video" for videos and "photo" for pictures',
           };
           return res.status(400).json({ message: messages[err.code] || err.message });
      }

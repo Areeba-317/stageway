@@ -1,21 +1,21 @@
 const mongoose = require('mongoose');
 const crypto = require('crypto');
 const Portfolio = require('../models/Portfolio');
-const { TYPES } = require('../middleware/upload');
+const { TYPES, IMAGE_TYPES } = require('../middleware/upload');
 const r2 = require('../services/r2');
 
 const MAX_VIDEOS = 3;
-const MAX_SECONDS = 30;
+const MAX_SECONDS = 50;
 
-// The exact shape from the contract
 const shape = (p) => ({
+     photoUrl: p.photoUrl || null,
      bio: p.bio || '',
      age: p.age ?? null,
      languages: p.languages || [],
      skills: p.skills || [],
      videos: (p.videos || []).map((v) => ({ _id: v._id, url: v.url, name: v.name })),
 });
-const EMPTY = { bio: '', age: null, languages: [], skills: [], videos: [] };
+const EMPTY = { photoUrl: null, bio: '', age: null, languages: [], skills: [], videos: [] };
 
 function cleanList(v, maxItems, label) {
      const arr = Array.isArray(v) ? v : typeof v === 'string' ? v.split(',') : null;
@@ -131,6 +131,56 @@ exports.getByUser = async (req, res) => {
           return res.status(400).json({ message: 'Invalid user id' });
      const p = await Portfolio.findOne({ user: req.params.userId });
      if (!p) return res.status(404).json({ message: 'Portfolio not found' });
+     res.json({ portfolio: shape(p) });
+};
+
+// Checks the file's first bytes, so a renamed .txt can't pass as an image
+function looksLikeImage(buf, mime) {
+     if (mime === 'image/jpeg') return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+     if (mime === 'image/png')
+          return buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+     if (mime === 'image/webp')
+          return buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP';
+     return false;
+}
+
+// POST /api/portfolio/me/photo   multipart field "photo"
+exports.addPhoto = async (req, res) => {
+     const file = req.file;
+     if (!file) return res.status(400).json({ message: 'No image received. Send it in the "photo" field.' });
+
+     const p = await Portfolio.findOne({ user: req.user._id });
+     if (!p)
+          return res.status(400).json({ message: 'Save your profile (with your age) before uploading a photo' });
+     if (!looksLikeImage(file.buffer, file.mimetype))
+          return res.status(400).json({ message: 'This file is not a valid image' });
+
+     const key = `portfolios/${req.user._id}/photo-${crypto.randomBytes(16).toString('hex')}${IMAGE_TYPES[file.mimetype]}`;
+     const url = await r2.uploadVideo(key, file.buffer, file.mimetype); // the R2 helper works for any file
+
+     const oldKey = p.photoKey;
+     p.photoUrl = url;
+     p.photoKey = key;
+     try {
+          await p.save();
+     } catch (err) {
+          await r2.deleteVideo(key).catch(() => { });   // don't leave an orphan file
+          throw err;
+     }
+     if (oldKey) await r2.deleteVideo(oldKey).catch(() => { });  // replace = delete the old picture
+
+     res.status(201).json({ portfolio: shape(p) });
+};
+
+// DELETE /api/portfolio/me/photo
+exports.removePhoto = async (req, res) => {
+     const p = await Portfolio.findOne({ user: req.user._id });
+     if (!p || !p.photoKey) return res.status(404).json({ message: 'No profile photo to delete' });
+
+     await r2.deleteVideo(p.photoKey).catch((e) => console.error('R2 delete failed:', e.message));
+     p.photoUrl = undefined;
+     p.photoKey = undefined;
+     await p.save();
      res.json({ portfolio: shape(p) });
 };
 
