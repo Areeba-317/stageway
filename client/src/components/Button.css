@@ -63,3 +63,28 @@
 .btn-primary { box-shadow: 0 4px 0 #050f2b; }
 .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 0 #050f2b; }
 .btn-primary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #050f2b; }
+/* ---- Added for "links into real buttons" ---- */
+
+/* Button used as a link (<Button to="/path">) must not be underlined */
+a.btn { text-decoration: none; }
+
+/* Small size: page headers, back buttons, navbar */
+.btn-sm {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 15px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+/* Ghost: for dark (navy / obsidian) backgrounds, e.g. Log out in the navbar */
+.btn-ghost {
+  background: transparent;
+  color: var(--ivory);
+  border-color: rgba(247, 235, 224, 0.45);
+}
+.btn-ghost:hover:not(:disabled) {
+  color: var(--gold);
+  border-color: var(--gold);
+  background: rgba(204, 158, 74, 0.12);
+}

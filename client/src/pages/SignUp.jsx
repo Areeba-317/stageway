@@ -7,7 +7,7 @@ import RoleCard from '../components/RoleCard'
 import Button from '../components/Button'
 import { signup } from '../services/api'
 import './SignUp.css'
-import PageHero from '../components/PageHero'
+import { LogIn } from 'lucide-react'
 
 const initialForm = {
   role: 'actor',
@@ -90,7 +90,7 @@ export default function SignUp() {
         'Scripts and monologues for comedy and humor drama.',
         'Direct communication between actors and directors.',
       ]}
-      headerLink={<Link to="/login">Log in</Link>}
+      headerLink={<Button variant="secondary" size="sm" icon={LogIn} to="/login">Log in</Button>}
     >
       <h1 className="signup-title">Create your account</h1>
       <p className="signup-sub">Join StageWay as an actor or a director.</p>
@@ -138,7 +138,6 @@ export default function SignUp() {
           type="tel"
           prefix="+92"
           placeholder="300 1234567"
-          helper="We'll send a verification code by SMS."
           autoComplete="tel-national"
           value={form.phone}
           onChange={update('phone')}

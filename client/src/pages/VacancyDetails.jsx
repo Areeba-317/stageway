@@ -1,17 +1,16 @@
 import './Portfolio.css'
 import './BrowseVacancies.css'
 import { useEffect, useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import AppLayout from '../components/AppLayout'
 import Button from '../components/Button'
 import { getVacancies, applyToVacancy } from '../services/api'
 import './VacancyDetails.css'
-import PageHero from '../components/PageHero'
+import { ArrowLeft, Pencil } from 'lucide-react'
 
 export default function VacancyDetails() {
   const { id } = useParams()
   const { state } = useLocation()
-  const navigate = useNavigate()
   const [v, setV] = useState(state?.vacancy || null)
   const [loading, setLoading] = useState(!state?.vacancy)
   const [note, setNote] = useState('')
@@ -47,7 +46,7 @@ export default function VacancyDetails() {
 
   return (
     <AppLayout>
-      <button className="link-btn" onClick={() => navigate('/actor')}>← Back to casting calls</button>
+      <Button variant="secondary" size="sm" icon={ArrowLeft} to="/actor">Back to casting calls</Button>
       <div className="vd">
         <article className="vd-main">
           <h1 style={{ fontSize: 36 }}>{v.title}</h1>

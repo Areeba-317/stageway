@@ -5,7 +5,7 @@ import OTPInput from '../components/OTPInput'
 import Button from '../components/Button'
 import { verifyOtp, resendOtp } from '../services/api'
 import './Auth.css'
-import PageHero from '../components/PageHero'
+import { LogIn } from 'lucide-react'
 
 const empty = () => Array(6).fill('')
 
@@ -65,7 +65,7 @@ export default function VerifyOtp() {
       headingLine2="One quick check."
       urdu="اپنا ای میل تصدیق کریں"
       bullets={['Keeps your account secure.', 'Takes less than a minute.']}
-      headerLink={<Link to="/login">Log in</Link>}
+      headerLink={<Button variant="secondary" size="sm" icon={LogIn} to="/login">Log in</Button>}
     >
       <h1 className="signup-title">Verify your email</h1>
       <p className="auth-sub">

@@ -28,7 +28,7 @@
 .pf-video::after { right: 7px; }
 .pf-video video { width: 100%; max-height: 190px; border-radius: 6px; background: #000; }
 .pf-video-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 14px; color: var(--ivory); }
-.pf-video-foot .link-btn { color: var(--gold); }
+.pf-video-foot .btn-sm { height: 34px; padding: 0 12px; font-size: 14px; }
 
 @media (max-width: 900px) { .pf-layout { grid-template-columns: 1fr; } .pf-side { position: static; } }
 @media (max-width: 600px) { .pf-row { grid-template-columns: 1fr; } .pf-card { padding: 20px; } }

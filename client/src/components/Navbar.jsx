@@ -1,5 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom'
+import { LogOut } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import Button from './Button'
 import './Navbar.css'
 
 const links = {
@@ -35,7 +37,7 @@ const initials = (user.fullName || '?').split(' ').map((w) => w[0]).slice(0, 2).
       <div className="nav-user">
         <span className="nav-avatar">{initials}</span>
         <span>{user.fullName}</span>
-        <button className="link-btn" onClick={handleLogout}>Log out</button>
+              <Button variant="ghost" size="sm" icon={LogOut} onClick={handleLogout}>Log out</Button>
       </div>
     </header>
   )

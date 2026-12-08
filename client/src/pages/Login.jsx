@@ -7,7 +7,7 @@ import Button from '../components/Button'
 import { login } from '../services/api'
 import { useAuth } from '../context/AuthContext'
 import './Auth.css'
-import PageHero from '../components/PageHero'
+import { UserPlus } from 'lucide-react'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -63,7 +63,7 @@ export default function Login() {
         'Browse upcoming comedy and drama roles.',
         'Keep your portfolio up to date.',
       ]}
-      headerLink={<Link to="/signup">Create account</Link>}
+      headerLink={<Button variant="secondary" size="sm" icon={UserPlus} to="/signup">Create account</Button>}
     >
       <h1 className="signup-title">Log in to your account</h1>
       <p className="auth-sub">Enter your details to continue.</p>

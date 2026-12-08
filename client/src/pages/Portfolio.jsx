@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Film, Upload } from 'lucide-react'
+import { Film, Trash2, Upload } from 'lucide-react'
 import AppLayout from '../components/AppLayout'
 import PageHero from '../components/PageHero'
 import Input from '../components/Input'
@@ -233,7 +233,7 @@ export default function Portfolio() {
                   <video src={fileUrl(v.url)} controls preload="metadata" />
                   <div className="pf-video-foot">
                     <span>{v.name || v.originalName || 'Monologue'}</span>
-                    <button type="button" className="link-btn" onClick={() => handleDelete(v)}>Delete</button>
+                    <Button variant="ghost" size="sm" icon={Trash2} onClick={() => handleDelete(v)}>Delete</Button>
                   </div>
                 </div>
               ))}

@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import AppLayout from '../components/AppLayout'
 import { getApplicants } from '../services/api'
 import './Applicants.css'
 import './MyVacancies.css'
-import PageHero from '../components/PageHero'
+import { ArrowLeft } from 'lucide-react'
+import Button from '../components/Button'
 
 export default function Applicants() {
   const { id } = useParams()
   const { state } = useLocation()
-  const navigate = useNavigate()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -23,8 +23,8 @@ export default function Applicants() {
 
   return (
     <AppLayout>
-      <button className="link-btn" onClick={() => navigate('/director')}>← Back to my vacancies</button>
-      <h1 style={{ fontSize: 36, marginTop: 8 }}>Applicants</h1>
+      <Button variant="secondary" size="sm" icon={ArrowLeft} to="/director">Back to my vacancies</Button>
+      <h1 style={{ fontSize: 36, marginTop: 20 }}>Applicants</h1>
       <p className="page-sub">{state?.title || 'Casting call'}</p>
 
       {loading ? <p>Raising the curtain...</p> : null}
