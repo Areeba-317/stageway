@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/AuthLayout'
 import OTPInput from '../components/OTPInput'
@@ -24,6 +24,24 @@ export default function VerifyOtp() {
     const t = setTimeout(() => setSeconds((s) => s - 1), 1000)
     return () => clearTimeout(t)
   }, [seconds])
+
+  const sentRef = useRef(false)
+  useEffect(() => {
+    if (!state?.autoSend || !state?.userId || sentRef.current) return
+    sentRef.current = true
+    resendOtp({ userId: state.userId })
+      .then((res) => {
+        setSeconds(60)
+        setDigits(empty())
+        setDevOtp(res.devOtp || '')
+        setInfo('We sent a new code to your email.')
+      })
+      .catch((err) =>
+        setError(err.response?.data?.message || 'Could not send a new code. Tap Resend to try again.'),
+      )
+    // clear the flag so a page refresh doesn't send another email
+    navigate('/verify-otp', { replace: true, state: { ...state, autoSend: false } })
+  }, [])
 
   if (!state?.userId) return <Navigate to="/signup" replace />
 
