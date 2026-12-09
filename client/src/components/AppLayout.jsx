@@ -1,13 +1,14 @@
 import Navbar from './Navbar'
 import Footer from './Footer'
+import StageCurtains from './StageCurtains'
+import './AppLayout.css'
 
 export default function AppLayout({ children }) {
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div className="app">
+      <StageCurtains />
       <Navbar />
-      <main style={{ flex: 1, width: '100%', maxWidth: 1100, margin: '0 auto', padding: '32px 40px' }}>
-        {children}
-      </main>
+      <main className="app-main">{children}</main>
       <Footer />
     </div>
   )

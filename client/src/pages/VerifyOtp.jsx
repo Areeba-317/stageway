@@ -5,7 +5,7 @@ import OTPInput from '../components/OTPInput'
 import Button from '../components/Button'
 import { verifyOtp, resendOtp } from '../services/api'
 import './Auth.css'
-import PageHero from '../components/PageHero'
+import { LogIn } from 'lucide-react'
 
 const empty = () => Array(6).fill('')
 
@@ -17,7 +17,6 @@ export default function VerifyOtp() {
   const [info, setInfo] = useState('')
   const [loading, setLoading] = useState(false)
   const [seconds, setSeconds] = useState(60)
-  const [devOtp, setDevOtp] = useState(state?.devOtp || '')
 
   useEffect(() => {
     if (seconds <= 0) return
@@ -30,10 +29,9 @@ export default function VerifyOtp() {
     if (!state?.autoSend || !state?.userId || sentRef.current) return
     sentRef.current = true
     resendOtp({ userId: state.userId })
-      .then((res) => {
+      .then(() => {
         setSeconds(60)
         setDigits(empty())
-        setDevOtp(res.devOtp || '')
         setInfo('We sent a new code to your email.')
       })
       .catch((err) =>
@@ -67,10 +65,9 @@ export default function VerifyOtp() {
     setError('')
     setInfo('')
     try {
-      const res = await resendOtp({ userId: state.userId })
+      await resendOtp({ userId: state.userId })
       setSeconds(60)
       setDigits(empty())
-      setDevOtp(res.devOtp || '')
       setInfo('A new code has been sent.')
     } catch (err) {
       setError(err.response?.data?.message || fallback)
@@ -83,7 +80,7 @@ export default function VerifyOtp() {
       headingLine2="One quick check."
       urdu="اپنا ای میل تصدیق کریں"
       bullets={['Keeps your account secure.', 'Takes less than a minute.']}
-      headerLink={<Link to="/login">Log in</Link>}
+      headerLink={<Button variant="secondary" size="sm" icon={LogIn} to="/login">Log in</Button>}
     >
       <h1 className="signup-title">Verify your email</h1>
       <p className="auth-sub">
@@ -96,9 +93,6 @@ export default function VerifyOtp() {
 
         {error ? <p className="notice notice-error" role="alert">{error}</p> : null}
         {info ? <p className="notice notice-success">{info}</p> : null}
-        {import.meta.env.DEV && devOtp ? (
-          <p className="notice">Dev code: {devOtp}</p>
-        ) : null}
 
         <Button fullWidth loading={loading} disabled={code.length < 6} onClick={handleVerify}>
           Verify

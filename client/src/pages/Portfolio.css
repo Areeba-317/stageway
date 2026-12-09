@@ -28,7 +28,149 @@
 .pf-video::after { right: 7px; }
 .pf-video video { width: 100%; max-height: 190px; border-radius: 6px; background: #000; }
 .pf-video-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 14px; color: var(--ivory); }
-.pf-video-foot .link-btn { color: var(--gold); }
+.pf-video-foot .btn-sm { height: 34px; padding: 0 12px; font-size: 14px; }
 
 @media (max-width: 900px) { .pf-layout { grid-template-columns: 1fr; } .pf-side { position: static; } }
 @media (max-width: 600px) { .pf-row { grid-template-columns: 1fr; } .pf-card { padding: 20px; } }
+
+/* ---- Phones ---- */
+.pf-layout > *,
+.pf-main > * {
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .pf-side {
+    padding: 28px 18px;
+  }
+  .pf-name {
+    font-size: 26px;
+    overflow-wrap: anywhere;
+  }
+  .pf-drop {
+    padding: 22px 16px;
+  }
+  .pf-videos {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Upload area with the "how to film it" side card ---- */
+.pf-upload {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 20px;
+  align-items: start;
+}
+.pf-upload-main {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.pf-upload-main .pf-videos {
+  grid-template-columns: 1fr;
+}
+/* the guide stays in view while you scroll past your videos */
+.pf-upload .fg {
+  position: sticky;
+  top: 24px;
+}
+@media (min-width: 1200px) {
+  .pf-upload-main .pf-videos {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+}
+/* Narrow screens: the guide comes first. Small cartoon beside the title, tips full width under them */
+@media (max-width: 640px) {
+  .pf-upload {
+    grid-template-columns: 1fr;
+  }
+  .pf-upload .fg {
+    position: static;
+    order: -1;
+    grid-template-columns: 136px minmax(0, 1fr);
+    grid-template-areas:
+      'scene tag'
+      'scene title'
+      'tips tips';
+    column-gap: 14px;
+  }
+  .pf-upload .fg-body {
+    display: contents;
+  }
+  .pf-upload .fg-scene {
+    grid-area: scene;
+  }
+  .pf-upload .fg-tag {
+    grid-area: tag;
+    align-self: end;
+    padding-right: 12px;
+  }
+  .pf-upload .fg-title {
+    grid-area: title;
+    align-self: start;
+    margin-top: 6px;
+    padding-right: 12px;
+    font-size: 22px;
+  }
+  .pf-upload .fg-tips {
+    grid-area: tips;
+    margin: 0;
+    padding: 14px 16px 16px;
+  }
+}
+
+/* ---- Profile photo (side card) ---- */
+.pf-photo {
+  position: relative;
+}
+.pf-photo.is-busy .pf-avatar {
+  opacity: 0.6;
+}
+.pf-avatar.avatar-has-photo {
+  background: var(--ivory);
+}
+/* little gold camera button on the edge of the photo */
+.pf-photo-cam {
+  position: absolute;
+  right: -6px;
+  bottom: -2px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--white);
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--gold);
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(10, 29, 75, 0.3);
+  transition: transform 0.15s;
+}
+.pf-photo-cam:hover:not(:disabled) {
+  transform: scale(1.08);
+}
+.pf-photo-cam:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+.pf-photo-cam:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.pf-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.pf-photo-hint {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.pf-photo-error {
+  width: 100%;
+  margin: 0;
+  text-align: left;
+}

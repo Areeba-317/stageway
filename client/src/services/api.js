@@ -13,6 +13,23 @@ function fail(status, message, extra = {}) {
   return error
 }
 
+// ---- Session expiry ----
+// Rafay: tokens last 7 days; after that every protected request answers 401 "Invalid or expired token".
+// When that happens, tell AuthContext once so it can log the user out and send them to Login.
+let onSessionExpired = null
+export const setSessionExpiredHandler = (fn) => {
+  onSessionExpired = fn
+}
+const watchForExpiry = (instance) =>
+  instance.interceptors.response.use(
+    (res) => res,
+    (error) => {
+      // Only for requests that sent a token. 403 (wrong role) is left alone on purpose.
+      if (error.response?.status === 401 && localStorage.getItem('sw_token')) onSessionExpired?.()
+      return Promise.reject(error)
+    },
+  )
+
 async function mockSignup(data) {
   await wait(600)
   if (data.email === 'taken@test.com') {
@@ -97,6 +114,7 @@ vac.interceptors.request.use((config) => {
   if (token) config.headers.Authorization = `Bearer ${token}`
   return config
 })
+watchForExpiry(vac)
 const toList = (d) => (Array.isArray(d) ? d : d?.vacancies || d?.data || d?.items || [])
 
 export const createVacancy = (data) => vac.post('/', data).then((r) => r.data)
@@ -114,6 +132,7 @@ api.interceptors.request.use((config) => {
   if (token) config.headers.Authorization = `Bearer ${token}`
   return config
 })
+watchForExpiry(api)
 
 export const fileUrl = (u) =>
   !u || u.startsWith('http') || u.startsWith('blob:') ? u : `http://localhost:5001${u}`
@@ -156,6 +175,27 @@ export const deleteVideo = async (videoId) => {
   return unwrap(await api.delete(`/portfolio/me/videos/${videoId}`))
 }
 
+// ---- Profile photo (Rafay: POST and DELETE /api/portfolio/me/photo, field "photo", returns { portfolio }) ----
+export const uploadPhoto = async (file) => {
+  if (MOCK_PORTFOLIO) {
+    await wait(700)
+    mockPortfolio = { ...mockPortfolio, photoUrl: URL.createObjectURL(file) }
+    return { ...mockPortfolio }
+  }
+  const body = new FormData()
+  body.append('photo', file)
+  return unwrap(await api.post('/portfolio/me/photo', body))
+}
+
+export const deletePhoto = async () => {
+  if (MOCK_PORTFOLIO) {
+    await wait(300)
+    mockPortfolio = { ...mockPortfolio, photoUrl: null }
+    return { ...mockPortfolio }
+  }
+  return unwrap(await api.delete('/portfolio/me/photo'))
+}
+
 const mockApplied = new Set()
 export const applyToVacancy = async ({ vacancyId, note }) => {
   if (MOCK_APPLY) {
@@ -179,6 +219,11 @@ export const getVacancies = async () => {
   } while (page <= totalPages)
   return { items }
 }
+
+// Actor: everything they applied to, newest first. Each item has its vacancy
+// (title, status, deadline, location), or vacancy = null if it was removed.
+export const getMyApplications = () =>
+  api.get('/applications/mine').then((r) => r.data.applications || [])
 
 export const getApplicants = (vacancyId) =>
   api.get(`/vacancies/${vacancyId}/applications`).then((r) => r.data.applications || [])

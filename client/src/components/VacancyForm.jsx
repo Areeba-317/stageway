@@ -1,7 +1,38 @@
 import { useState } from 'react'
+import { Banknote, Clock, Eye, MapPin } from 'lucide-react'
 import Input from './Input'
 import Button from './Button'
+import Select from './Select'
+import DateInput from './DateInput'
+import { PK_CITIES } from '../data/cities'
+import { ageRange, cityName, closesIn, formatPay, genderLabel } from '../utils/format'
+import '../pages/BrowseVacancies.css'
 import './VacancyForm.css'
+
+const GENDER_OPTIONS = [
+  { value: 'any', label: 'Any' },
+  { value: 'male', label: 'Male' },
+  { value: 'female', label: 'Female' },
+]
+
+const pad = (n) => String(n).padStart(2, '0')
+const todayKey = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+// Numbered heading for each part of the form
+function Step({ n, title, hint }) {
+  return (
+    <div className="vf-step">
+      <span className="vf-num">{n}</span>
+      <div>
+        <h2 className="vf-step-title">{title}</h2>
+        <p className="vf-step-hint">{hint}</p>
+      </div>
+    </div>
+  )
+}
 
 const blank = {
   title: '', description: '', roleType: '', gender: 'any',
@@ -17,7 +48,8 @@ function fromVacancy(v) {
     gender: v.gender || 'any',
     ageMin: v.ageMin ?? '',
     ageMax: v.ageMax ?? '',
-    location: v.location || '',
+    // old vacancies may have the city typed differently ("lahore "): match it to the list
+    location: cityName(v.location),
     compensation: v.compensation || '',
     deadline: v.deadline ? v.deadline.slice(0, 10) : '',
   }
@@ -82,94 +114,144 @@ export default function VacancyForm({ initial, submitLabel, onSubmit }) {
     }
   }
 
+  const age = ageRange(form.ageMin === '' ? null : form.ageMin, form.ageMax === '' ? null : form.ageMax)
+
   return (
-    <form className="vform" onSubmit={handleSubmit} noValidate>
-      <Input
-        label="Role title"
-        placeholder="e.g. Lead comic role in a family sitcom"
-        value={form.title}
-        onChange={update('title')}
-        onBlur={blur('title')}
-        error={show('title')}
-      />
+    <div className="vf-layout">
+      <form className="vform" onSubmit={handleSubmit} noValidate>
+        <section className="vf-section">
+          <Step n="1" title="The role" hint="What actors read first." />
+          <Input
+            label="Role title"
+            placeholder="e.g. Lead comic role in a family sitcom"
+            value={form.title}
+            onChange={update('title')}
+            onBlur={blur('title')}
+            error={show('title')}
+          />
 
-      <div className="field">
-        <label className="field-label" htmlFor="vf-desc">Description</label>
-        <textarea
-          id="vf-desc"
-          className={`textarea ${show('description') ? 'textarea-error' : ''}`}
-          rows={6}
-          placeholder="Describe the role, the project, and what you are looking for"
-          value={form.description}
-          onChange={update('description')}
-          onBlur={blur('description')}
-        />
-        {show('description') ? <p className="field-message field-error">{show('description')}</p> : null}
-      </div>
+          <div className="field">
+            <label className="field-label" htmlFor="vf-desc">Description</label>
+            <textarea
+              id="vf-desc"
+              className={`textarea ${show('description') ? 'textarea-error' : ''}`}
+              rows={6}
+              placeholder="Describe the role, the project, and what you are looking for"
+              value={form.description}
+              onChange={update('description')}
+              onBlur={blur('description')}
+            />
+            {show('description') ? (
+              <p className="field-message field-error">{show('description')}</p>
+            ) : (
+              <p className="field-message">{form.description.trim().length} characters (at least 20)</p>
+            )}
+          </div>
 
-      <div className="vform-row">
-        <Input
-          label="Role type (optional)"
-          placeholder="e.g. Lead, Supporting"
-          value={form.roleType}
-          onChange={update('roleType')}
-        />
-        <div className="field">
-          <label className="field-label" htmlFor="vf-gender">Gender</label>
-          <select id="vf-gender" className="select" value={form.gender} onChange={update('gender')}>
-            <option value="any">Any</option>
-            <option value="male">Male</option>
-            <option value="female">Female</option>
-          </select>
+          <div className="vform-row">
+            <Input
+              label="Role type (optional)"
+              placeholder="e.g. Lead, Supporting"
+              value={form.roleType}
+              onChange={update('roleType')}
+            />
+            <Select
+              label="Gender"
+              value={form.gender}
+              options={GENDER_OPTIONS}
+              onChange={(gender) => setForm((p) => ({ ...p, gender }))}
+            />
+          </div>
+        </section>
+
+        <section className="vf-section">
+          <Step n="2" title="Who you are looking for" hint="Leave these empty if anyone can apply." />
+          <div className="vform-row">
+            <Input
+              label="Minimum age (optional)"
+              type="number"
+              value={form.ageMin}
+              onChange={update('ageMin')}
+              onBlur={blur('ageMin')}
+              error={show('ageMin')}
+            />
+            <Input
+              label="Maximum age (optional)"
+              type="number"
+              value={form.ageMax}
+              onChange={update('ageMax')}
+              onBlur={blur('ageMax')}
+              error={show('ageMax')}
+            />
+          </div>
+          <Select
+            label="Location (optional)"
+            value={form.location}
+            placeholder="Choose a city"
+            searchable
+            searchPlaceholder={`Search ${PK_CITIES.length} cities`}
+            options={[
+              { value: '', label: 'Not specified' },
+              ...(form.location && !PK_CITIES.includes(form.location) ? [{ value: form.location, label: form.location }] : []),
+              ...PK_CITIES.map((c) => ({ value: c, label: c })),
+            ]}
+            onChange={(location) => setForm((p) => ({ ...p, location }))}
+          />
+        </section>
+
+        <section className="vf-section">
+          <Step n="3" title="Pay and deadline" hint="When applications close." />
+          <div className="vform-row">
+            <Input
+              label="Compensation (optional)"
+              placeholder="e.g. PKR 20,000 per day"
+              value={form.compensation}
+              onChange={update('compensation')}
+            />
+            <DateInput
+              label="Application deadline"
+              value={form.deadline}
+              min={todayKey()}
+              onChange={(deadline) => setForm((p) => ({ ...p, deadline }))}
+              onBlur={blur('deadline')}
+              error={show('deadline')}
+            />
+          </div>
+        </section>
+
+        {serverError ? <p className="notice notice-error" role="alert">{serverError}</p> : null}
+
+        <div className="vf-submit">
+          <Button type="submit" loading={loading}>{submitLabel}</Button>
+          <Button variant="secondary" to="/director">Cancel</Button>
         </div>
-      </div>
+      </form>
 
-      <div className="vform-row">
-        <Input
-          label="Minimum age (optional)"
-          type="number"
-          value={form.ageMin}
-          onChange={update('ageMin')}
-          onBlur={blur('ageMin')}
-          error={show('ageMin')}
-        />
-        <Input
-          label="Maximum age (optional)"
-          type="number"
-          value={form.ageMax}
-          onChange={update('ageMax')}
-          onBlur={blur('ageMax')}
-          error={show('ageMax')}
-        />
-      </div>
-
-      <div className="vform-row">
-        <Input
-          label="Location (optional)"
-          placeholder="e.g. Lahore"
-          value={form.location}
-          onChange={update('location')}
-        />
-        <Input
-          label="Compensation (optional)"
-          placeholder="e.g. PKR 20,000 per day"
-          value={form.compensation}
-          onChange={update('compensation')}
-        />
-      </div>
-
-      <Input
-        label="Application deadline"
-        type="date"
-        value={form.deadline}
-        onChange={update('deadline')}
-        onBlur={blur('deadline')}
-        error={show('deadline')}
-      />
-
-      {serverError ? <p className="notice notice-error" role="alert">{serverError}</p> : null}
-
-      <Button type="submit" loading={loading}>{submitLabel}</Button>
-    </form>
+      {/* Live preview: the same ticket card actors see on Browse */}
+      <aside className="vf-preview" aria-label="Preview of how actors will see this casting call">
+        <p className="vf-preview-label"><Eye size={16} aria-hidden="true" /> How actors will see it</p>
+        <div className="ticket vf-ticket">
+          <div className="ticket-main">
+            <div className="ticket-top">
+              <span className="ticket-badge"><Clock size={14} aria-hidden="true" /> {form.deadline ? closesIn(form.deadline) : 'Pick a deadline'}</span>
+              {form.roleType.trim() ? <span className="ticket-role">{form.roleType.trim()}</span> : null}
+            </div>
+            <h3 className="bv-title">{form.title.trim() || 'Your role title'}</h3>
+            {form.location ? (
+              <p className="bv-meta"><span className="bv-loc"><MapPin size={13} aria-hidden="true" /> {cityName(form.location)}</span></p>
+            ) : null}
+            <p className="bv-desc vf-preview-desc">{form.description.trim() || 'Your description will appear here.'}</p>
+            <div className="bv-chips">
+              <span className="chip">{genderLabel(form.gender)}</span>
+              {age ? <span className="chip">{age}</span> : null}
+            </div>
+          </div>
+          <div className="ticket-stub">
+            <span className="ticket-pay"><Banknote size={16} aria-hidden="true" /> {formatPay(form.compensation) || 'Pay not stated'}</span>
+            <span className="btn btn-primary btn-sm vf-fake-btn" aria-hidden="true">View and apply</span>
+          </div>
+        </div>
+      </aside>
+    </div>
   )
 }

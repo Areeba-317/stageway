@@ -1,0 +1,171 @@
+/* "Adjust your photo" popup (PhotoCropper.jsx). Same look as the confirm popup. */
+.pc {
+  width: 100%;
+  max-width: min(420px, calc(100vw - 32px));
+  /* never taller than the screen: on very small screens the popup scrolls instead */
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
+  padding: 0;
+  border: none;
+  border-radius: 20px;
+  background: transparent;
+  overflow-y: auto;
+}
+.pc[open] {
+  animation: pc-pop 0.2s ease-out;
+}
+.pc::backdrop {
+  background: rgba(23, 23, 33, 0.6);
+  backdrop-filter: blur(2px);
+}
+
+.pc-card {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px 24px 22px;
+  text-align: center;
+  background: var(--white);
+  border-top: 6px solid var(--gold);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(10, 29, 75, 0.35);
+}
+.pc-title {
+  font-size: 30px;
+  line-height: 1.15;
+}
+.pc-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.pc-hint svg {
+  color: var(--crimson);
+}
+
+/* The square you drag the photo in. It gets smaller on short screens so the buttons always fit. */
+.pc-stage {
+  position: relative;
+  width: min(300px, 100%, max(160px, calc(100vh - 300px)));
+  width: min(300px, 100%, max(160px, calc(100dvh - 300px)));
+  aspect-ratio: 1;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--obsidian);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pc-stage:active {
+  cursor: grabbing;
+}
+.pc-stage:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+.pc-stage.is-loading {
+  cursor: progress;
+}
+.pc-img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: none;
+  pointer-events: none;
+}
+/* Dark everywhere except the circle, with a gold ring: exactly what directors will see */
+.pc-mask {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 0 999px rgba(10, 29, 75, 0.6);
+  pointer-events: none;
+}
+
+/* Zoom row */
+.pc-zoom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(300px, 100%);
+}
+.pc-reset {
+  margin-left: 4px;
+}
+.pc-range {
+  flex: 1;
+  height: 44px;
+  accent-color: var(--navy);
+  cursor: pointer;
+}
+.pc-zoom-btn {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--navy);
+  cursor: pointer;
+}
+.pc-zoom-btn:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: var(--ivory);
+}
+.pc-zoom-btn:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+.pc-zoom-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pc-error {
+  width: 100%;
+  margin: 0;
+  text-align: left;
+}
+
+.pc-actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  margin-top: 6px;
+}
+.pc-actions .btn {
+  flex: 1;
+}
+
+@keyframes pc-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc[open] {
+    animation: none;
+  }
+}
+@media (max-width: 420px) {
+  .pc-card {
+    padding: 24px 16px 18px;
+  }
+  .pc-actions {
+    flex-direction: column-reverse;
+  }
+  /* stacked buttons keep their full height */
+  .pc-actions .btn {
+    flex: none;
+    width: 100%;
+  }
+}

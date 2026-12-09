@@ -1,15 +1,188 @@
 @import './BrowseVacancies.css';
-import PageHero from '../components/PageHero'
-.ap-list { display: grid; gap: 16px; margin-top: 8px; }
-.ap-card {
-  background: var(--white);
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 4px 16px rgba(10, 29, 75, 0.07);
-  display: grid;
-  gap: 10px;
+
+/* Applicants (director) */
+.ap-hero {
+  margin-top: 16px;
 }
-.ap-meta { margin: 0; font-size: 14px; color: var(--text-muted); }
-.ap-note { margin: 0; padding: 12px; background: #fcf8f4; border-radius: 12px; }
-.ap-videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-.ap-videos video { width: 100%; max-height: 180px; border-radius: 12px; background: #000; }
+.ap-stats {
+  display: flex;
+  margin-top: 16px;
+}
+.ap-stats span {
+  background: rgba(247, 235, 224, 0.14);
+  border: 1px solid rgba(204, 158, 74, 0.5);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+.ap-stats b {
+  color: var(--gold);
+  font-size: 18px;
+  margin-right: 4px;
+}
+
+.ap-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+/* One applicant, like an actor's comp card */
+.apc {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 24px;
+  background: var(--white);
+  border-radius: 20px;
+  border-top: 6px solid var(--gold);
+  box-shadow: 0 6px 20px rgba(10, 29, 75, 0.1);
+}
+.apc:nth-child(3n + 2) {
+  border-top-color: var(--crimson);
+}
+.apc:nth-child(3n) {
+  border-top-color: var(--navy);
+}
+
+.apc-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.apc-avatar {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--gold) 75%, white), var(--gold));
+  color: var(--navy);
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 26px;
+  box-shadow: 0 0 0 3px var(--white), 0 0 0 5px var(--gold);
+}
+.apc-who {
+  min-width: 0;
+}
+.apc-name {
+  font-size: 26px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.apc-sub {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.apc-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.apc-contact a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--navy);
+  font-size: 14px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.apc-contact a:hover {
+  border-color: var(--gold);
+  background: var(--ivory);
+}
+.apc-contact svg {
+  flex-shrink: 0;
+  color: var(--gold);
+}
+
+.apc-bio {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.apc-muted {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* The actor's note, like a speech bubble */
+.apc-note {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border-left: 4px solid var(--gold);
+  background: #fcf8f4;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+.apc-note svg {
+  flex-shrink: 0;
+  color: var(--gold);
+}
+
+.apc-videos-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+/* Videos in film-strip frames, like on the portfolio */
+.apc-videos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.apc-video {
+  position: relative;
+  padding: 10px 22px;
+  border-radius: 12px;
+  background: var(--obsidian);
+}
+.apc-video::before,
+.apc-video::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  width: 8px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(to bottom, var(--ivory) 0 7px, transparent 7px 14px);
+  opacity: 0.85;
+}
+.apc-video::before {
+  left: 7px;
+}
+.apc-video::after {
+  right: 7px;
+}
+.apc-video video {
+  display: block;
+  width: 100%;
+  max-height: 200px;
+  border-radius: 6px;
+  background: #000;
+}
+
+@media (max-width: 900px) {
+  .ap-list {
+    grid-template-columns: 1fr;
+  }
+}

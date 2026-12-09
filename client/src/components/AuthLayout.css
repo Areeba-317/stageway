@@ -4,24 +4,26 @@
   flex-direction: column;
 }
 
-.auth-header {
-  display: flex;
-  align-items: center;
+/* Navy top bar: uses the navbar styles from Navbar.css (.nav, .nav-logo, .nav-valance) */
+.auth-nav {
   justify-content: space-between;
-  padding: 24px 40px;
 }
-
-.auth-logo {
-  font-family: var(--font-heading);
-  font-style: italic;
-  font-weight: 600;
-  font-size: 30px;
-  color: var(--navy);
+.auth-nav-logo {
   text-decoration: none;
 }
-
-.auth-header a:not(.auth-logo) {
-  font-weight: 500;
+.auth-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+/* The Log in / Create account button sits on navy here, so make it light */
+.auth-nav .btn-secondary {
+  color: var(--ivory);
+  border-color: var(--gold);
+}
+.auth-nav .btn-secondary:hover:not(:disabled) {
+  color: var(--navy);
+  background: var(--gold);
 }
 
 .auth-main {
@@ -29,7 +31,7 @@
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 40px 40px;
+  padding: 44px 40px 40px;
   display: grid;
   grid-template-columns: 1fr 1.4fr;
   gap: 32px;
@@ -99,12 +101,9 @@
 }
 
 @media (max-width: 900px) {
-  .auth-header {
-    padding: 16px;
-  }
   .auth-main {
     grid-template-columns: 1fr;
-    padding: 0 16px 24px;
+    padding: 32px 16px 24px;
   }
   .auth-panel {
     display: none;
@@ -120,16 +119,42 @@
     radial-gradient(600px 380px at 20% 0%, rgba(204, 158, 74, 0.22), transparent 65%),
     linear-gradient(180deg, #0a1d4b, #081538);
 }
-.auth-panel::after {
-  content: '';
-  position: absolute;
-  right: -40px;
-  bottom: -60px;
-  width: 240px;
-  height: 240px;
-  border-radius: 50%;
-  border: 1px solid rgba(204, 158, 74, 0.35);
-  box-shadow: 0 0 0 28px rgba(204, 158, 74, 0.06), 0 0 0 64px rgba(204, 158, 74, 0.04);
-  pointer-events: none;
-}
 .auth-panel > * { position: relative; z-index: 1; }
+
+/* ---- Stage look: red carpet at the bottom ---- */
+.auth-panel {
+  --velvet: var(--crimson);
+  --velvet-dark: color-mix(in srgb, var(--crimson) 55%, black);
+  --velvet-light: color-mix(in srgb, var(--crimson) 78%, white);
+  padding-bottom: 0;
+}
+
+/* The carpet runs off the bottom edge of the panel */
+.auth-carpet {
+  display: block;
+  width: calc(100% + 96px);
+  height: 150px;
+  margin: -12px -48px 0;
+}
+
+/* Keep the page in front of the background curtains
+   (the navy bar and the footer already sit in front, see Navbar.css and Footer.css) */
+.auth-main {
+  position: relative;
+  z-index: 2;
+}
+
+/* Grid items may shrink below their content width, so the form never pushes past a phone screen */
+.auth-main > *,
+.auth-card form > *,
+.auth-card .auth-form > * {
+  min-width: 0;
+}
+
+/* Make both cards (panel + form) a bit smaller on desktop.
+   Change 0.8 to make them smaller (e.g. 0.75) or bigger (e.g. 0.85). */
+@media (min-width: 901px) {
+  .auth-main {
+    zoom: 0.8;
+  }
+}

@@ -7,8 +7,8 @@ import RoleCard from '../components/RoleCard'
 import Button from '../components/Button'
 import { signup } from '../services/api'
 import './SignUp.css'
-import PageHero from '../components/PageHero'
-import { isValidEmail, isValidPkPhone, normalizePkPhone } from '../utils/validators'
+import { LogIn } from 'lucide-react'
+import { isValidEmail, isValidName, isValidPkPhone, normalizePkPhone } from '../utils/validators'
 
 const initialForm = {
   role: 'actor',
@@ -23,6 +23,7 @@ const initialForm = {
 function validate(f) {
   const e = {}
   if (!f.fullName.trim()) e.fullName = 'Enter your full name'
+  else if (!isValidName(f.fullName)) e.fullName = 'Name can only contain letters, no numbers or symbols'
   if (!isValidEmail(f.email)) e.email = 'Enter a real email address (not an example or test address)'
   if (!isValidPkPhone(f.phone)) e.phone = 'Enter a valid Pakistani mobile number, e.g. 300 1234567'
   if (f.password.length < 8) e.password = 'Use at least 8 characters'
@@ -51,7 +52,7 @@ export default function SignUp() {
     e.preventDefault()
     setServerError('')
     setTouched({
-      fullName: true, email: true, phone: normalizePkPhone(form.phone),
+      fullName: true, email: true, phone: true,
       password: true, confirm: true, terms: true,
     })
     if (Object.keys(errors).length > 0) return
@@ -61,7 +62,7 @@ export default function SignUp() {
       const result = await signup({
         fullName: form.fullName.trim(),
         email: form.email.trim().toLowerCase(),
-        phone: form.phone.replace(/\s/g, ''),
+        phone: normalizePkPhone(form.phone),
         password: form.password,
         role: form.role,
       })
@@ -69,7 +70,6 @@ export default function SignUp() {
         state: {
         userId: result.userId,
         phone: result.phone,
-        devOtp: result.devOtp,
         email: form.email.trim().toLowerCase(),
       },
       })
@@ -90,7 +90,7 @@ export default function SignUp() {
         'Scripts and monologues for comedy and humor drama.',
         'Direct communication between actors and directors.',
       ]}
-      headerLink={<Link to="/login">Log in</Link>}
+      headerLink={<Button variant="secondary" size="sm" icon={LogIn} to="/login">Log in</Button>}
     >
       <h1 className="signup-title">Create your account</h1>
       <p className="signup-sub">Join StageWay as an actor or a director.</p>
@@ -138,7 +138,6 @@ export default function SignUp() {
           type="tel"
           prefix="+92"
           placeholder="300 1234567"
-          helper="We'll send a verification code by SMS."
           autoComplete="tel-national"
           value={form.phone}
           onChange={update('phone')}

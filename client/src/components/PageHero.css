@@ -10,7 +10,7 @@
     linear-gradient(135deg, #0a1d4b, #13306f);
   color: var(--ivory);
   border-radius: 24px;
-  padding: 32px 40px;
+  padding: 46px 88px 36px;
   margin-bottom: 28px;
 }
 .hero h1 { color: var(--ivory); font-size: 44px; }
@@ -20,4 +20,84 @@
 .hero .btn { margin-top: 16px; }
 .hero .btn-primary { background: var(--gold); color: var(--navy); box-shadow: 0 4px 0 #8f6a22; }
 .hero .btn-primary:hover:not(:disabled) { background: #d8ac59; box-shadow: 0 6px 0 #8f6a22; }
-@media (max-width: 700px) { .hero { padding: 24px; } .hero-mask { display: none; } .hero h1 { font-size: 34px; } }
+
+/* ---- Stage look: velvet border on top and curtains on the sides ---- */
+.hero {
+  --velvet: var(--crimson);
+  --velvet-dark: color-mix(in srgb, var(--crimson) 55%, black);
+  --velvet-light: color-mix(in srgb, var(--crimson) 78%, white);
+}
+.hero-text,
+.hero-mask {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-valance {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: 22px;
+  background:
+    linear-gradient(180deg, var(--velvet-dark), var(--velvet)) top / 100% 8px no-repeat,
+    radial-gradient(circle at 50% 8px, transparent 0 11px, var(--gold) 11px 13px, transparent 13.5px) 0 0 / 28px 22px repeat-x,
+    radial-gradient(circle at 50% 8px, var(--velvet) 0 11px, transparent 11.5px) 0 0 / 28px 22px repeat-x;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3));
+}
+
+.hero-drape {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 56px;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.25), transparent 30%, transparent 70%, rgba(0, 0, 0, 0.35)),
+    repeating-linear-gradient(
+      90deg,
+      var(--velvet-dark) 0,
+      var(--velvet) 7px,
+      var(--velvet-light) 12px,
+      var(--velvet) 17px,
+      var(--velvet-dark) 24px
+    );
+}
+.hero-drape-left {
+  left: 0;
+  clip-path: polygon(0 0, 100% 0, 92% 25%, 62% 56%, 72% 72%, 88% 100%, 0 100%);
+}
+.hero-drape-right {
+  right: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 12% 100%, 28% 72%, 38% 56%, 8% 25%);
+}
+/* gold tie-back rope */
+.hero-drape::after {
+  content: '';
+  position: absolute;
+  top: 54%;
+  width: 70%;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 70%, white), var(--gold) 50%, color-mix(in srgb, var(--gold) 65%, black));
+}
+.hero-drape-left::after {
+  left: 0;
+}
+.hero-drape-right::after {
+  right: 0;
+}
+
+@media (max-width: 700px) {
+  .hero { padding: 40px 40px 28px; }
+  .hero-drape { width: 26px; }
+  .hero-mask { display: none; }
+  .hero h1 { font-size: 34px; }
+}
+
+/* Small phones: a bit less padding so the title has room between the curtains */
+@media (max-width: 480px) {
+  .hero { padding: 38px 34px 26px; border-radius: 20px; }
+  .hero h1 { font-size: 30px; line-height: 1.15; }
+  .hero-tag { font-size: 21px; }
+}

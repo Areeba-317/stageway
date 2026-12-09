@@ -1,17 +1,67 @@
+/* Post / edit casting call form (VacancyForm.jsx) */
+
+/* Form on the left, live preview on the right */
+.vf-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 28px;
+  align-items: start;
+}
+
 .vform {
   display: grid;
   gap: 20px;
   background: var(--white);
   border-radius: 20px;
+  border-top: 6px solid var(--gold);
   padding: 32px;
   box-shadow: 0 8px 30px rgba(10, 29, 75, 0.08);
-  max-width: 760px;
 }
+
+/* Each numbered part of the form */
+.vf-section {
+  display: grid;
+  gap: 18px;
+  padding-bottom: 24px;
+  border-bottom: 1px dashed var(--border);
+}
+.vf-step {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.vf-num {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--gold);
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 20px;
+  box-shadow: 0 0 0 4px rgba(204, 158, 74, 0.25);
+}
+.vf-step-title {
+  font-size: 26px;
+  line-height: 1.1;
+}
+.vf-step-hint {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
 .vform-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
+  align-items: start;
 }
+
 .textarea,
 .select {
   width: 100%;
@@ -37,11 +87,70 @@
 .textarea-error {
   border-color: var(--error);
 }
+
+.vf-submit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Live preview */
+.vf-preview {
+  position: sticky;
+  top: 24px;
+  display: grid;
+  gap: 10px;
+}
+.vf-preview-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 22px;
+  color: var(--crimson);
+}
+.vf-ticket {
+  opacity: 1;
+  animation: none;
+}
+.vf-ticket:hover {
+  transform: none;
+}
+.vf-preview-desc {
+  overflow-wrap: anywhere;
+}
+.vf-fake-btn {
+  pointer-events: none;
+}
+
+@media (max-width: 960px) {
+  .vf-layout {
+    grid-template-columns: 1fr;
+  }
+  .vf-preview {
+    position: static;
+  }
+}
 @media (max-width: 600px) {
   .vform {
     padding: 20px;
   }
   .vform-row {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Phones ---- */
+.vf-layout > *,
+.vform > * {
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .vf-step-title {
+    font-size: 23px;
+  }
+  .vf-submit .btn {
+    flex: 1;
   }
 }

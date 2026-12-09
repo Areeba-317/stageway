@@ -1,62 +1,265 @@
-.mv-head {
+/* My Vacancies (director) */
+
+/* Button and counts inside the banner */
+.mv-hero-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
-}
-.mv-list {
-  display: grid;
   gap: 16px;
+  margin-top: 16px;
 }
-.mv-card {
-  background: var(--white);
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 4px 16px rgba(10, 29, 75, 0.07);
+.mv-hero-row .btn {
+  margin-top: 0;
 }
-.mv-top {
+.mv-stats {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
-.mv-title {
-  font-size: 26px;
+.mv-stats span {
+  background: rgba(247, 235, 224, 0.14);
+  border: 1px solid rgba(204, 158, 74, 0.5);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 14px;
 }
-.mv-desc {
-  margin: 8px 0;
+.mv-stats b {
+  color: var(--gold);
+  font-size: 18px;
+  margin-right: 4px;
+}
+
+/* Open / Closed / All */
+.mv-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  margin-bottom: 20px;
+  background: var(--white);
+  border: 1px solid rgba(204, 158, 74, 0.4);
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(10, 29, 75, 0.08);
+}
+.mv-tab {
+  height: 38px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
   color: var(--text);
+  font-weight: 500;
+  cursor: pointer;
+}
+.mv-tab:hover {
+  background: rgba(204, 158, 74, 0.15);
+}
+.mv-tab-on,
+.mv-tab-on:hover {
+  background: var(--navy);
+  color: var(--ivory);
+}
+.mv-tab-count {
+  display: inline-block;
+  min-width: 22px;
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(204, 158, 74, 0.25);
+  font-size: 13px;
+  font-weight: 600;
+}
+.mv-tab-on .mv-tab-count {
+  background: var(--gold);
+  color: var(--navy);
+}
+.mv-none {
+  color: var(--text-muted);
+}
+
+/* Cards */
+.mv-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.mvc {
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  border-radius: 18px;
+  border-top: 6px solid var(--gold);
+  box-shadow: 0 6px 20px rgba(10, 29, 75, 0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.mvc:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px rgba(10, 29, 75, 0.15);
+}
+.mvc.tone-1 {
+  border-top-color: var(--crimson);
+}
+.mvc.tone-2 {
+  border-top-color: var(--navy);
+}
+.mvc-closed {
+  border-top-color: var(--border);
+}
+.mvc-closed .mvc-main {
+  opacity: 0.7;
+}
+
+.mvc-main {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 20px 22px 16px;
+}
+.mvc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.mvc-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--ivory);
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 600;
+}
+.mvc-status.is-urgent {
+  background: var(--crimson);
+  color: var(--ivory);
+}
+.mvc-status.is-closed {
+  background: var(--border);
+  color: var(--text);
+}
+.mvc-role {
+  font-family: var(--font-hand);
+  font-size: 22px;
+  color: var(--crimson);
+  transform: rotate(-3deg);
+}
+.mvc-title {
+  font-size: 27px;
+  line-height: 1.1;
+}
+.mvc-desc {
+  margin: 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  overflow-wrap: anywhere;
 }
-.mv-meta {
-  margin: 0 0 16px;
+.mvc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
   font-size: 14px;
   color: var(--text-muted);
 }
-.mv-actions {
+.mvc-meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.mvc-meta svg {
+  color: var(--gold);
+}
+
+/* Bottom strip with the buttons, like a ticket stub */
+.mvc-stub {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 22px;
+  border-top: 2px dashed var(--border);
+  background: #fcf8f4;
+  border-radius: 0 0 18px 18px;
 }
+.mvc-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Empty state (also used by the Applicants page) */
 .mv-empty {
-  background: var(--white);
-  border-radius: 16px;
-  padding: 32px;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 40px 24px;
   text-align: center;
+  background: var(--white);
+  border-radius: 20px;
+  box-shadow: 0 4px 16px rgba(10, 29, 75, 0.07);
 }
-.badge {
-  font-size: 13px;
-  font-weight: 600;
-  padding: 4px 12px;
-  border-radius: 999px;
+.mv-empty h2 {
+  font-size: 30px;
 }
-.badge-open {
-  background: #e6f3e7;
-  color: var(--success);
-}
-.badge-closed {
-  background: #eee9e3;
+.mv-empty p {
+  margin: 0 0 8px;
+  max-width: 420px;
   color: var(--text-muted);
+}
+.mv-empty-icon {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--gold);
+  box-shadow: 0 0 0 6px rgba(204, 158, 74, 0.25);
+  margin-bottom: 6px;
+}
+
+@media (max-width: 860px) {
+  .mv-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Phones ---- */
+@media (max-width: 600px) {
+  .mv-tabs {
+    display: flex;
+    width: 100%;
+  }
+  .mv-tab {
+    flex: 1;
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+  .mvc-main {
+    padding: 18px 18px 14px;
+  }
+  .mvc-title {
+    font-size: 25px;
+  }
+  /* "View applicants" full width, Edit and Close side by side under it */
+  .mvc-stub {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px 18px 18px;
+  }
+  .mvc-stub > .btn,
+  .mvc-actions .btn {
+    width: 100%;
+  }
+  .mvc-actions > * {
+    flex: 1;
+  }
 }

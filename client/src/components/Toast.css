@@ -1,0 +1,112 @@
+/* Toast messages (Toast.jsx) */
+.toast-stack {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 100;
+  display: grid;
+  gap: 12px;
+  width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.toast {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 14px 18px 16px;
+  background: var(--navy);
+  color: var(--ivory);
+  border-left: 5px solid var(--gold);
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(10, 29, 75, 0.35);
+  pointer-events: auto;
+  animation: toast-in 0.25s ease-out;
+}
+.toast-error {
+  border-left-color: var(--crimson);
+}
+
+.toast-icon {
+  flex-shrink: 0;
+  color: var(--gold);
+  margin-top: 1px;
+}
+.toast-error .toast-icon {
+  color: var(--ivory);
+}
+
+.toast-text {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.toast-close {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(247, 235, 224, 0.75);
+  cursor: pointer;
+}
+.toast-close:hover {
+  background: rgba(247, 235, 224, 0.12);
+  color: var(--gold);
+}
+.toast-close:focus-visible {
+  outline: 2px solid var(--gold);
+}
+
+/* Thin gold line at the bottom that shrinks until the toast closes */
+.toast-timer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--gold);
+  transform-origin: left;
+  animation: toast-timer linear forwards;
+}
+.toast-error .toast-timer {
+  background: var(--crimson);
+}
+
+.toast-leaving {
+  animation: toast-out 0.25s ease-in forwards;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes toast-timer {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .toast-stack {
+    right: 16px;
+    left: 16px;
+    bottom: 16px;
+    width: auto;
+  }
+}
