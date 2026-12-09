@@ -21,3 +21,6 @@ export function normalizePkPhone(raw) {
 
 // Pakistani mobile: starts with 3, second digit 0 to 4, 10 digits total
 export const isValidPkPhone = (raw) => /^3[0-4]\d{8}$/.test(normalizePkPhone(raw))
+
+// Names: letters only (any language), with spaces, apostrophes, hyphens or dots between words. No digits.
+export const isValidName = (raw) => /^[\p{L}\p{M}][\p{L}\p{M} '.\-]*$/u.test(raw.trim())

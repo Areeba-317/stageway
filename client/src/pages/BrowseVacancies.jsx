@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Clock, MapPin, Banknote, Search, X } from 'lucide-react'
+import { Banknote, CircleCheck, Clock, MapPin, Search, X } from 'lucide-react'
 import AppLayout from '../components/AppLayout'
 import PageHero from '../components/PageHero'
+import { TicketsSkeleton } from '../components/Skeleton'
 import Button from '../components/Button'
+import Select from '../components/Select'
+import { PK_CITIES } from '../data/cities'
+import { cityName, formatPay, genderLabel, sameCity } from '../utils/format'
 import { getVacancies } from '../services/api'
 import './BrowseVacancies.css'
 
 const PAGE_SIZE = 6
-const GENDER_LABEL = { any: 'Any gender', male: 'Male', female: 'Female' }
 const PILLS = [['any', 'Anyone'], ['male', 'Male roles'], ['female', 'Female roles']]
 
 const daysLeft = (d) => (d ? Math.ceil((new Date(d) - new Date()) / 86400000) : 99)
@@ -43,7 +46,23 @@ export default function BrowseVacancies() {
       .finally(() => setLoading(false))
   }, [])
 
-  const locations = useMemo(() => [...new Set(items.map((v) => v.location).filter(Boolean))], [items])
+  // City dropdown: every city in the list, plus any other city a director typed.
+  // Cities that have open roles come first, with a count.
+  const cityOptions = useMemo(() => {
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    const open = items.filter((v) => v.status !== 'closed' && !(v.deadline && new Date(v.deadline) < today))
+    const extra = open.map((v) => (v.location || '').trim()).filter((l) => l && !PK_CITIES.some((c) => sameCity(c, l)))
+    const names = [...new Set([...PK_CITIES, ...extra])].sort((a, b) => a.localeCompare(b))
+    const count = (city) => open.filter((v) => sameCity(v.location, city)).length
+    const withRoles = names.filter((c) => count(c) > 0)
+    const without = names.filter((c) => count(c) === 0)
+    return [
+      { value: '', label: 'All cities' },
+      ...withRoles.map((c) => ({ value: c, label: c, hint: `${count(c)} role${count(c) === 1 ? '' : 's'}` })),
+      ...without.map((c) => ({ value: c, label: c })),
+    ]
+  }, [items])
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -59,7 +78,7 @@ export default function BrowseVacancies() {
         if (v.ageMin != null && n < v.ageMin) return false
         if (v.ageMax != null && n > v.ageMax) return false
       }
-      if (location && v.location !== location) return false
+      if (location && !sameCity(v.location, location)) return false
       return true
     })
   }, [items, search, gender, age, location])
@@ -76,10 +95,12 @@ export default function BrowseVacancies() {
   return (
     <AppLayout>
       <PageHero tag="Break a leg!" title="Casting calls" subtitle="Find the role that was written for your timing.">
-        <div className="bv-stats">
-          <span><b>{filtered.length}</b> open roles</span>
-          <span><b>{soon}</b> closing this week</span>
-        </div>
+        {!loading ? (
+          <div className="bv-stats">
+            <span><b>{filtered.length}</b> open roles</span>
+            <span><b>{soon}</b> closing this week</span>
+          </div>
+        ) : null}
       </PageHero>
 
       <div className="bv-toolbar">
@@ -105,20 +126,23 @@ export default function BrowseVacancies() {
             <input className="bv-input" type="number" min="0" placeholder="e.g. 28" value={age} onChange={change(setAge)} />
           </label>
 
-          <label className="bv-group">
-            <span className="bv-label">City</span>
-            <select className="bv-input" value={location} onChange={change(setLocation)}>
-              <option value="">All cities</option>
-              {locations.map((l) => <option key={l} value={l}>{l}</option>)}
-            </select>
-          </label>
+          <Select
+            className="bv-group bv-select"
+            label="City"
+            labelClassName="bv-label"
+            value={location}
+            searchable
+            searchPlaceholder={`Search ${cityOptions.length - 1} cities`}
+            options={cityOptions}
+            onChange={(city) => { setLocation(city); setPage(1) }}
+          />
 
           <button type="button" className="bv-clear" onClick={clear}><X size={14} /> Clear filters</button>
         </div>
       </div>
 
       {error ? <p className="notice notice-error" role="alert">{error}</p> : null}
-      {loading ? <p>Raising the curtain...</p> : null}
+      {loading ? <TicketsSkeleton count={4} /> : null}
 
       {!loading && !error && filtered.length === 0 ? (
         <div className="bv-empty">
@@ -129,29 +153,43 @@ export default function BrowseVacancies() {
 
       <div className="bv-grid">
         {visible.map((v, i) => (
-          <article className={`ticket tone-${i % 3}`} style={{ animationDelay: `${i * 70}ms` }} key={v._id || v.id}>
+          <article
+            className={`ticket tone-${i % 3} ${v.applied ? 'ticket-is-applied' : ''}`}
+            style={{ animationDelay: `${i * 70}ms` }}
+            key={v._id || v.id}
+          >
             <div className="ticket-main">
               <div className="ticket-top">
-                <span className={`ticket-badge ${daysLeft(v.deadline) <= 3 ? 'urgent' : ''}`}>
-                  <Clock size={14} /> {closesIn(v.deadline)}
-                </span>
+                {v.applied ? (
+                  // Rafay's list marks the roles this actor already applied to
+                  <span className="ticket-badge ticket-applied">
+                    <CircleCheck size={14} aria-hidden="true" /> Applied
+                  </span>
+                ) : (
+                  <span className={`ticket-badge ${daysLeft(v.deadline) <= 3 ? 'urgent' : ''}`}>
+                    <Clock size={14} /> {closesIn(v.deadline)}
+                  </span>
+                )}
                 {v.roleType ? <span className="ticket-role">{v.roleType}</span> : null}
               </div>
               <h2 className="bv-title">{v.title}</h2>
               <p className="bv-meta">
                 {v.director?.fullName ? `${v.director.fullName}  ` : ''}
-                {v.location ? <span className="bv-loc"><MapPin size={13} /> {v.location}</span> : null}
+                {v.location ? <span className="bv-loc"><MapPin size={13} /> {cityName(v.location)}</span> : null}
               </p>
               <p className="bv-desc">{v.description}</p>
               <div className="bv-chips">
-                <span className="chip">{GENDER_LABEL[v.gender] || 'Any gender'}</span>
+                <span className="chip">{genderLabel(v.gender)}</span>
                 {ageText(v) ? <span className="chip">{ageText(v)}</span> : null}
               </div>
             </div>
             <div className="ticket-stub">
-              <span className="ticket-pay"><Banknote size={16} /> {v.compensation || 'Pay not stated'}</span>
-              <Button onClick={() => navigate(`/actor/vacancy/${v._id || v.id}`, { state: { vacancy: v } })}>
-                View and apply
+              <span className="ticket-pay"><Banknote size={16} /> {formatPay(v.compensation) || 'Pay not stated'}</span>
+              <Button
+                variant={v.applied ? 'secondary' : 'primary'}
+                onClick={() => navigate(`/actor/vacancy/${v._id || v.id}`, { state: { vacancy: v } })}
+              >
+                {v.applied ? 'View details' : 'View and apply'}
               </Button>
             </div>
           </article>

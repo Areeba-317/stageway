@@ -1,0 +1,212 @@
+/* Looping "how to film it" side card (FilmingGuide.jsx) */
+
+.fg {
+  --fg-skin: color-mix(in srgb, var(--gold) 55%, var(--ivory));
+  --fg-dark: color-mix(in srgb, var(--navy) 55%, black);
+  --fg-velvet-dark: color-mix(in srgb, var(--crimson) 60%, black);
+  display: grid;
+  align-content: start;
+  overflow: hidden;
+  background: var(--white);
+  border: 1px solid rgba(204, 158, 74, 0.45);
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(10, 29, 75, 0.1);
+}
+
+.fg-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fg-body {
+  display: grid;
+  gap: 6px;
+  padding: 14px 18px 18px;
+}
+.fg-tag {
+  font-family: var(--font-hand);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--crimson);
+}
+.fg-title {
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--navy);
+}
+.fg-tips {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--text);
+}
+.fg-tips li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.fg-tips svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--crimson);
+}
+.fg-tips .fg-icon-sideways {
+  transform: rotate(90deg);
+}
+
+/* ---------- Scene colours ---------- */
+.fg-stage { fill: var(--navy); }
+.fg-light-top { stop-color: var(--gold); stop-opacity: 0.55; }
+.fg-light-bottom { stop-color: var(--gold); stop-opacity: 0.12; }
+.fg-floor { fill: color-mix(in srgb, var(--gold) 35%, var(--obsidian)); }
+.fg-spot-pool { fill: var(--gold); opacity: 0.35; }
+.fg-drape { fill: var(--crimson); }
+.fg-valance rect,
+.fg-valance circle { fill: var(--fg-velvet-dark); }
+
+.fg-skin { fill: var(--fg-skin); }
+.fg-hair { fill: var(--fg-dark); }
+.fg-beard { fill: var(--fg-dark); opacity: 0.55; }
+.fg-eye { fill: var(--fg-dark); }
+.fg-mouth { fill: var(--fg-velvet-dark); }
+.fg-line {
+  fill: none;
+  stroke: var(--fg-dark);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.fg-hoodie { fill: var(--crimson); }
+.fg-hood {
+  fill: none;
+  stroke: var(--fg-velvet-dark);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.fg-sleeve {
+  fill: none;
+  stroke: var(--crimson);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fg-pants { fill: var(--fg-dark); }
+.fg-shoe { fill: var(--obsidian); }
+.fg-call-phone { fill: var(--obsidian); }
+
+.fg-shirt { fill: color-mix(in srgb, var(--ivory) 75%, var(--gold)); }
+.fg-shirt-sleeve {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ivory) 75%, var(--gold));
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+.fg-phone {
+  fill: var(--obsidian);
+  stroke: color-mix(in srgb, var(--ivory) 30%, var(--obsidian));
+  stroke-width: 1.5;
+}
+.fg-screen { fill: color-mix(in srgb, var(--navy) 80%, var(--gold)); }
+.fg-screen-light { fill: var(--gold); opacity: 0.22; }
+.fg-corner {
+  fill: none;
+  stroke: var(--ivory);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.fg-rec { fill: #e5484d; }
+.fg-bar-track { fill: rgba(247, 235, 224, 0.3); }
+.fg-bar { fill: var(--gold); }
+
+/* ---------- The loop ---------- */
+.fg-actor,
+.fg-head,
+.fg-wave,
+.fg-brows,
+.fg-mouth,
+.fg-bar {
+  transform-box: fill-box;
+}
+
+/* little bounce while talking */
+.fg-actor {
+  transform-origin: 50% 100%;
+  animation: fg-bob 1.6s ease-in-out infinite;
+}
+/* head tilts like he is arguing on the call */
+.fg-head {
+  transform-origin: 50% 90%;
+  animation: fg-tilt 3.2s ease-in-out infinite;
+}
+/* free hand waves around */
+.fg-wave {
+  transform-origin: 0% 60%;
+  animation: fg-wave 1.6s ease-in-out infinite;
+}
+/* eyebrows jump up: the funny face */
+.fg-brows {
+  animation: fg-brows 3.2s ease-in-out infinite;
+}
+/* mouth opens and closes: talking */
+.fg-mouth {
+  transform-origin: 50% 30%;
+  animation: fg-talk 0.45s ease-in-out infinite alternate;
+}
+/* recording dot blinks */
+.fg-rec {
+  animation: fg-blink 1s steps(2, jump-none) infinite;
+}
+/* recording bar fills up, then starts again */
+.fg-bar {
+  transform-origin: 0% 50%;
+  animation: fg-record 6.4s linear infinite;
+}
+/* the friend's hands shake a tiny bit, like a real phone */
+.fg-filmer {
+  animation: fg-hold 3.2s ease-in-out infinite;
+}
+
+@keyframes fg-bob {
+  50% { transform: translateY(-2px); }
+}
+@keyframes fg-tilt {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(5deg); }
+}
+@keyframes fg-wave {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-28deg); }
+}
+@keyframes fg-brows {
+  0%, 35%, 60%, 100% { transform: translateY(0); }
+  42%, 52% { transform: translateY(-3px); }
+}
+@keyframes fg-talk {
+  from { transform: scaleY(0.35); }
+  to { transform: scaleY(1.15); }
+}
+@keyframes fg-blink {
+  50% { opacity: 0.15; }
+}
+@keyframes fg-record {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes fg-hold {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(0.6px, -0.8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fg *,
+  .fg-scene * {
+    animation: none !important;
+  }
+  .fg-bar {
+    transform: scaleX(0.6);
+  }
+}

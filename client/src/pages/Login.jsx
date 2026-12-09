@@ -1,13 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/AuthLayout'
 import Input from '../components/Input'
 import PasswordInput from '../components/PasswordInput'
 import Button from '../components/Button'
 import { login } from '../services/api'
-import { useAuth } from '../context/AuthContext'
+import { takeReturnPath, takeSessionEnded, useAuth } from '../context/AuthContext'
 import './Auth.css'
-import PageHero from '../components/PageHero'
+import { UserPlus } from 'lucide-react'
+import { useToast } from '../components/Toast'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -17,6 +18,24 @@ export default function Login() {
   const [touched, setTouched] = useState({})
   const [loading, setLoading] = useState(false)
   const [serverError, setServerError] = useState('')
+  const toast = useToast()
+  const verifiedShown = useRef(false)
+
+  // Sent here because the login ran out (token expired after 7 days): say so once
+  const endedShown = useRef(false)
+  useEffect(() => {
+    if (endedShown.current) return
+    endedShown.current = true
+    if (takeSessionEnded()) toast.error('Your session ended. Please log in again.')
+  }, [])
+
+  // Coming from the OTP page: show "Email verified" once as a toast, then clear it
+  useEffect(() => {
+    if (!state?.verified || verifiedShown.current) return
+    verifiedShown.current = true
+    toast.success('Email verified. Please log in.')
+    navigate('/login', { replace: true })
+  }, [])
 
   const errors = {}
   if (!form.identifier.trim()) errors.identifier = 'Enter your email or phone number'
@@ -38,7 +57,10 @@ export default function Login() {
         password: form.password,
       })
       signIn(result.token, result.user)
-      navigate(`/${result.user.role}`, { replace: true })
+      // Back to the page they were on before the session ended, if it belongs to this role
+      const back = takeReturnPath()
+      const home = `/${result.user.role}`
+      navigate(back && back.startsWith(home) ? back : home, { replace: true })
     } catch (err) {
       const data = err.response?.data
       if (err.response?.status === 403 && data?.userId) {
@@ -67,16 +89,12 @@ export default function Login() {
         'Browse upcoming comedy and drama roles.',
         'Keep your portfolio up to date.',
       ]}
-      headerLink={<Link to="/signup">Create account</Link>}
+      headerLink={<Button variant="secondary" size="sm" icon={UserPlus} to="/signup">Create account</Button>}
     >
       <h1 className="signup-title">Log in to your account</h1>
       <p className="auth-sub">Enter your details to continue.</p>
 
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
-        {state?.verified ? (
-          <p className="notice notice-success">Phone verified. Please log in.</p>
-        ) : null}
-
         <Input
           label="Email or phone number"
           placeholder="you@example.com"

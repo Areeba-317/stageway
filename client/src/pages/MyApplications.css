@@ -1,0 +1,49 @@
+/* My applications (actor). Cards reuse the My Vacancies styles (MyVacancies.css). */
+.ma-stats {
+  margin-top: 16px;
+}
+
+/* little "Sent" tag on the top right of each card */
+.ma-sent {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.ma-sent svg {
+  color: var(--crimson);
+}
+
+/* the note the actor wrote to the director */
+.ma-note {
+  display: flex;
+  gap: 10px;
+  margin: 4px 0 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 12px 12px 0;
+  background: #fcf8f4;
+  font-size: 15px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.ma-note > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--gold);
+}
+.ma-note-label {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.ma-stub-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}

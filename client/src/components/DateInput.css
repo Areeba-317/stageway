@@ -1,0 +1,192 @@
+/* Themed date picker (DateInput.jsx) */
+.di-box {
+  position: relative;
+}
+
+.di-trigger {
+  width: 100%;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 14px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.di-trigger:hover {
+  border-color: var(--gold);
+}
+.di-trigger:focus-visible,
+.di-trigger-open {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(204, 158, 74, 0.35);
+}
+.di-trigger-error,
+.di-trigger-error:hover {
+  border-color: var(--error);
+}
+.di-placeholder {
+  color: var(--text-muted);
+}
+.di-icon {
+  flex-shrink: 0;
+  color: var(--gold);
+}
+
+/* The calendar card */
+.di-pop {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 100%;
+  max-width: 340px;
+  padding: 14px;
+  background: var(--white);
+  border: 1px solid rgba(204, 158, 74, 0.45);
+  border-top: 3px solid var(--gold);
+  border-radius: var(--radius);
+  box-shadow: 0 14px 34px rgba(10, 29, 75, 0.18);
+  animation: di-drop 0.16s ease-out;
+}
+
+.di-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+/* Month and year dropdowns in the middle of the header */
+.di-title {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+.di-month {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 150px;
+}
+.di-year {
+  flex: 0 0 92px;
+}
+.di-title .sel-trigger {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--navy);
+}
+.di-title .sel-list {
+  min-width: 0;
+}
+.di-title .sel-options {
+  max-height: 200px;
+}
+.di-nav {
+  flex-shrink: 0;
+  width: 34px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--navy);
+  cursor: pointer;
+}
+.di-nav:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: var(--ivory);
+}
+.di-nav:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.di-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.di-weekday {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 4px 0;
+}
+.di-day {
+  aspect-ratio: 1;
+  min-height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+.di-day:hover:not(:disabled) {
+  background: var(--ivory);
+}
+.di-day:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+.di-day-today {
+  box-shadow: inset 0 0 0 1.5px var(--gold);
+  font-weight: 600;
+}
+.di-day-selected,
+.di-day-selected:hover:not(:disabled) {
+  background: var(--navy);
+  color: var(--ivory);
+  font-weight: 600;
+}
+.di-day:disabled {
+  color: var(--border);
+  cursor: not-allowed;
+}
+
+.di-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+.di-link {
+  border: none;
+  background: none;
+  padding: 4px 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+  border-radius: 6px;
+}
+.di-link:hover:not(:disabled) {
+  background: var(--ivory);
+}
+.di-link:disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+@keyframes di-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}

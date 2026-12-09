@@ -1,0 +1,137 @@
+/* Multi-choice dropdown (MultiSelect.jsx). Shares the list styles in Select.css. */
+
+/* The box that looks like an input and holds the chosen chips */
+.ms-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 6px 6px 6px 8px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.ms-box:hover {
+  border-color: var(--gold);
+}
+.ms:focus-within .ms-box,
+.sel-open .ms-box {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(204, 158, 74, 0.35);
+}
+.ms-box-error,
+.ms-box-error:hover {
+  border-color: var(--error);
+}
+
+/* A chosen item */
+.ms-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 4px 0 12px;
+  border-radius: 999px;
+  background: var(--ivory);
+  border: 1px solid rgba(204, 158, 74, 0.45);
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 600;
+}
+.ms-chip-x {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.ms-chip-x:hover {
+  background: rgba(158, 14, 24, 0.1);
+  color: var(--crimson);
+}
+.ms-chip-x:focus-visible {
+  outline: 2px solid var(--gold);
+}
+
+/* "Add more" button at the end of the chips */
+.ms-toggle {
+  flex: 1;
+  min-width: 120px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+.ms-toggle:focus-visible {
+  outline: none;
+  background: var(--ivory);
+}
+.ms-toggle-text {
+  color: var(--text-muted);
+}
+
+/* Tick box in front of each option */
+.ms-box-tick {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--border);
+  border-radius: 5px;
+  background: var(--white);
+}
+.ms-box-tick-on {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--gold);
+}
+
+.ms-option-off {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ms-add {
+  color: var(--navy);
+  font-weight: 600;
+}
+
+/* "2 of 10 chosen ... Done" under the list */
+.ms-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 6px 0 0;
+  padding: 8px 6px 2px;
+  border-top: 1px dashed var(--border);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.ms-done {
+  border: none;
+  background: none;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+}
+.ms-done:hover {
+  background: var(--ivory);
+}

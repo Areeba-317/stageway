@@ -89,3 +89,67 @@
   .bv-pills { overflow-x: auto; }
   .bv-clear { margin-left: 0; }
 }
+
+/* Themed City dropdown (Select component) */
+.bv-select { width: 220px; }
+.bv-select .sel-trigger { height: 44px; background: #fcf8f4; }
+@media (max-width: 700px) {
+  .bv-select { width: 100%; }
+}
+
+/* ---- Phones ---- */
+/* Let the search box and filters shrink to the screen instead of pushing it wider */
+.bv-toolbar > *,
+.bv-filters > *,
+.bv-group {
+  min-width: 0;
+}
+@media (max-width: 700px) {
+  .bv-filters {
+    gap: 14px;
+  }
+  /* "Roles for" gets its own full row, with the three pills sharing it equally */
+  .bv-filters > .bv-group:first-child {
+    flex-basis: 100%;
+  }
+  .bv-pills {
+    overflow: visible;
+  }
+  .bv-pill {
+    flex: 1;
+    padding: 0 8px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .bv-clear {
+    width: 100%;
+    justify-content: center;
+  }
+  /* Ticket bottom: pay on one line, a full-width button under it */
+  .ticket-stub {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px 18px 18px;
+  }
+  .ticket-stub .btn {
+    width: 100%;
+  }
+  .ticket-main {
+    padding: 18px 18px 14px;
+  }
+  .bv-title {
+    font-size: 25px;
+  }
+}
+
+/* ---- Already applied (Rafay's list sends applied: true) ---- */
+.ticket-badge.ticket-applied {
+  background: var(--navy);
+  color: var(--ivory);
+}
+.ticket-badge.ticket-applied svg {
+  color: var(--gold);
+}
+.ticket-is-applied .ticket-stub {
+  background: color-mix(in srgb, var(--ivory) 70%, var(--white));
+}

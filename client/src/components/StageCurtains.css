@@ -1,0 +1,76 @@
+/* Side drapes (StageCurtains.jsx) */
+.stage-curtains {
+  --velvet: var(--crimson);
+  --velvet-dark: color-mix(in srgb, var(--crimson) 55%, black);
+  --velvet-light: color-mix(in srgb, var(--crimson) 78%, white);
+  display: none;
+}
+
+/* Shown when there is empty space beside the 1100px page
+   (laptops with 125%/150% Windows scaling are about 1280px wide, so they get curtains too) */
+@media (min-width: 1180px) {
+  .stage-curtains {
+    display: block;
+  }
+}
+
+.stage-drape {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  /* fills the side space and stops just before the content */
+  width: clamp(48px, calc((100vw - 1100px) / 2 + 24px), 200px);
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.3), transparent 22%, transparent 75%, rgba(0, 0, 0, 0.35)),
+    repeating-linear-gradient(
+      90deg,
+      var(--velvet-dark) 0,
+      var(--velvet) 10px,
+      var(--velvet-light) 17px,
+      var(--velvet) 24px,
+      var(--velvet-dark) 34px
+    );
+  filter: drop-shadow(0 0 18px rgba(10, 29, 75, 0.35));
+  animation: stage-sway 7s ease-in-out infinite alternate;
+}
+
+/* Pulled in at the tie-back, like a real gathered curtain */
+.stage-drape-left {
+  left: 0;
+  transform-origin: top left;
+  clip-path: polygon(0 0, 100% 0, 98% 14%, 90% 32%, 74% 48%, 52% 60%, 60% 70%, 72% 84%, 80% 100%, 0 100%);
+}
+.stage-drape-right {
+  right: 0;
+  transform-origin: top right;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 20% 100%, 28% 84%, 40% 70%, 48% 60%, 26% 48%, 10% 32%, 2% 14%);
+  animation-delay: -3.5s;
+}
+
+/* Gold rope holding the curtain back */
+.stage-tieback {
+  position: absolute;
+  top: 59%;
+  height: 10px;
+  width: 58%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 70%, white), var(--gold) 50%, color-mix(in srgb, var(--gold) 65%, black));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.stage-drape-left .stage-tieback {
+  left: 0;
+}
+.stage-drape-right .stage-tieback {
+  right: 0;
+}
+
+@keyframes stage-sway {
+  from {
+    transform: skewX(0deg);
+  }
+  to {
+    transform: skewX(0.8deg);
+  }
+}

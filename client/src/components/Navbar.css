@@ -29,7 +29,8 @@
   background: rgba(247, 235, 224, 0.12);
 }
 .nav-links a.active {
-  background: rgba(204, 158, 74, 0.25);
+  background: rgba(204, 158, 74, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(204, 158, 74, 0.55);
   color: var(--gold);
 }
 .nav-user {
@@ -38,17 +39,8 @@
   gap: 16px;
   font-size: 15px;
 }
-.nav-user .link-btn {
-  color: var(--ivory);
-}
-@media (max-width: 700px) {
-  .nav {
-    flex-wrap: wrap;
-    padding: 12px 16px;
-    gap: 12px;
-  }
-}
 .nav-avatar {
+  flex-shrink: 0;
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -60,7 +52,7 @@
   font-size: 14px;
 }
 
-.nav { position: relative; padding-bottom: 26px; }
+.nav { position: relative; z-index: 5; padding-bottom: 26px; }
 .nav::after {
   content: '';
   position: absolute;
@@ -70,3 +62,132 @@
   animation: bulbs 1.4s steps(2) infinite;
 }
 @keyframes bulbs { 50% { opacity: 0.3; } }
+
+/* Red velvet scallops with gold trim hanging under the navbar, like the top of a stage */
+.nav-valance {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 14px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 0, transparent 0 11px, var(--gold) 11px 13px, transparent 13.5px) 0 0 / 28px 14px repeat-x,
+    radial-gradient(circle at 50% 0, var(--crimson) 0 11px, transparent 11.5px) 0 0 / 28px 14px repeat-x;
+  filter: drop-shadow(0 3px 3px rgba(10, 29, 75, 0.25));
+}
+
+/* ---------- Phone menu ---------- */
+.nav-burger {
+  display: none;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(247, 235, 224, 0.45);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ivory);
+  cursor: pointer;
+}
+.nav-burger:hover,
+.nav-menu-open .nav-burger {
+  color: var(--gold);
+  border-color: var(--gold);
+  background: rgba(204, 158, 74, 0.12);
+}
+.nav-burger:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* The panel that drops down under the bar */
+.nav-mobile {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: grid;
+  gap: 14px;
+  padding: 20px 16px 22px;
+  background: var(--navy);
+  border-bottom: 3px solid var(--gold);
+  box-shadow: 0 18px 30px rgba(10, 29, 75, 0.35);
+  animation: nav-drop 0.18s ease-out;
+}
+.nav-mobile-links {
+  display: grid;
+  gap: 6px;
+}
+.nav-mobile-links a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: var(--ivory);
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.nav-mobile-links a:hover {
+  background: rgba(247, 235, 224, 0.1);
+}
+.nav-mobile-links a.active {
+  background: rgba(204, 158, 74, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(204, 158, 74, 0.55);
+  color: var(--gold);
+}
+.nav-mobile-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(247, 235, 224, 0.2);
+  font-size: 15px;
+}
+
+@keyframes nav-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* Narrow laptops: hide the name next to the avatar so the links fit */
+@media (max-width: 1100px) {
+  .nav {
+    gap: 20px;
+  }
+  .nav-user .nav-name {
+    display: none;
+  }
+}
+
+/* Phones and tablets: logo, avatar and the menu button in one row */
+@media (max-width: 900px) {
+  .nav {
+    gap: 12px;
+    padding: 12px 16px 26px;
+  }
+  .nav-logo {
+    font-size: 26px;
+  }
+  .nav-links,
+  .nav-user .nav-name,
+  .nav-user .nav-logout {
+    display: none;
+  }
+  .nav-user {
+    margin-left: auto;
+  }
+  .nav-burger {
+    display: grid;
+  }
+}
+@media (min-width: 901px) {
+  .nav-mobile {
+    display: none;
+  }
+}

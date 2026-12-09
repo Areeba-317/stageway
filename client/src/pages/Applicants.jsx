@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
+import { ArrowLeft, Film, Mail, Phone, Quote, Users } from 'lucide-react'
 import AppLayout from '../components/AppLayout'
-import { getApplicants } from '../services/api'
+import Button from '../components/Button'
+import PageHero from '../components/PageHero'
+import Avatar from '../components/Avatar'
+import { ApplicantsSkeleton } from '../components/Skeleton'
+import { getApplicants, fileUrl } from '../services/api'
+import { formatDate, formatPhone } from '../utils/format'
 import './Applicants.css'
 import './MyVacancies.css'
-import PageHero from '../components/PageHero'
 
 export default function Applicants() {
   const { id } = useParams()
   const { state } = useLocation()
-  const navigate = useNavigate()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -23,39 +27,88 @@ export default function Applicants() {
 
   return (
     <AppLayout>
-      <button className="link-btn" onClick={() => navigate('/director')}>← Back to my vacancies</button>
-      <h1 style={{ fontSize: 36, marginTop: 8 }}>Applicants</h1>
-      <p className="page-sub">{state?.title || 'Casting call'}</p>
+      <Button variant="secondary" size="sm" icon={ArrowLeft} to="/director">Back to my vacancies</Button>
 
-      {loading ? <p>Raising the curtain...</p> : null}
+      <div className="ap-hero">
+        <PageHero tag="Callback list" title="Applicants" subtitle={state?.title || 'Casting call'}>
+          {!loading && !error ? (
+            <div className="ap-stats">
+              <span><b>{items.length}</b> applicant{items.length === 1 ? '' : 's'}</span>
+            </div>
+          ) : null}
+        </PageHero>
+      </div>
+
+      {loading ? <ApplicantsSkeleton count={2} /> : null}
       {error ? <p className="notice notice-error" role="alert">{error}</p> : null}
+
       {!loading && !error && items.length === 0 ? (
-        <div className="mv-empty"><p>No applications yet. Good things take a few takes.</p></div>
+        <div className="mv-empty">
+          <span className="mv-empty-icon"><Users size={34} aria-hidden="true" /></span>
+          <h2>No applications yet</h2>
+          <p>Good things take a few takes. Applicants will show up here as soon as they apply.</p>
+        </div>
       ) : null}
 
       <div className="ap-list">
         {items.map((a) => {
           const p = a.portfolio
+          const name = a.actor?.fullName || 'Actor'
+          const videos = p?.videos || []
           return (
-            <article className="ap-card" key={a._id}>
-              <h2 style={{ fontSize: 26 }}>{a.actor?.fullName}</h2>
-              <p className="ap-meta">
-                {a.actor?.email}{a.actor?.phone ? ` • ${a.actor.phone}` : ''}
-                {p?.age ? ` • Age ${p.age}` : ''}
-              </p>
+            <article className="apc" key={a._id}>
+              <header className="apc-head">
+                <Avatar className="apc-avatar" name={name} src={p?.photoUrl} />
+                <div className="apc-who">
+                  <h2 className="apc-name">{name}</h2>
+                  <p className="apc-sub">
+                    {p?.age ? `Age ${p.age}` : 'Age not given'}
+                    {a.createdAt ? ` · Applied ${formatDate(a.createdAt)}` : ''}
+                  </p>
+                </div>
+              </header>
+
+              <div className="apc-contact">
+                {a.actor?.email ? (
+                  <a href={`mailto:${a.actor.email}`}><Mail size={15} aria-hidden="true" /> {a.actor.email}</a>
+                ) : null}
+                {a.actor?.phone ? (
+                  <a href={`tel:${formatPhone(a.actor.phone).replace(/\s/g, '')}`}><Phone size={15} aria-hidden="true" /> {formatPhone(a.actor.phone)}</a>
+                ) : null}
+              </div>
+
               {p ? (
                 <div className="bv-chips">
-                  {(p.languages || []).map((l) => <span className="chip" key={l}>{l}</span>)}
-                  {(p.skills || []).map((s) => <span className="chip" key={s}>{s}</span>)}
+                  {(p.languages || []).map((l) => <span className="chip" key={`l-${l}`}>{l}</span>)}
+                  {(p.skills || []).map((s) => <span className="chip chip-skill" key={`s-${s}`}>{s}</span>)}
                 </div>
-              ) : <p className="ap-meta">No portfolio saved.</p>}
-              {p?.bio ? <p style={{ margin: 0 }}>{p.bio}</p> : null}
-              {a.note ? <p className="ap-note">Note: {a.note}</p> : null}
-              <div className="ap-videos">
-                {(p?.videos || []).map((v) => (
-                  <video key={v._id} src={v.url} controls preload="metadata" />
-                ))}
+              ) : (
+                <p className="apc-muted">No portfolio saved.</p>
+              )}
+
+              {p?.bio ? <p className="apc-bio">{p.bio}</p> : null}
+
+              {a.note ? (
+                <blockquote className="apc-note">
+                  <Quote size={18} aria-hidden="true" />
+                  <span>{a.note}</span>
+                </blockquote>
+              ) : null}
+
+              <div className="apc-videos-head">
+                <Film size={16} aria-hidden="true" /> {videos.length} monologue video{videos.length === 1 ? '' : 's'}
               </div>
+              {videos.length ? (
+                <div className="apc-videos">
+                  {videos.map((v) => (
+                    <div className="apc-video" key={v._id}>
+                      <video src={fileUrl(v.url)} controls preload="metadata" />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="apc-muted">This actor has not uploaded a video yet.</p>
+              )}
             </article>
           )
         })}

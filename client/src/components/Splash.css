@@ -1,0 +1,225 @@
+/* Opening curtain screen (Splash.jsx) */
+.splash {
+  --velvet: var(--crimson);
+  --velvet-dark: color-mix(in srgb, var(--crimson) 55%, black);
+  --velvet-light: color-mix(in srgb, var(--crimson) 78%, white);
+
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  background: var(--obsidian);
+}
+.splash-leaving {
+  animation: splash-out 0.5s ease forwards;
+}
+
+/* ---------- The stage ---------- */
+.splash-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse 55% 45% at 50% 52%, rgba(204, 158, 74, 0.26), transparent 70%),
+    linear-gradient(180deg, var(--navy), var(--obsidian));
+}
+
+/* Light beam coming down from above */
+.splash-beam {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(90vw, 760px);
+  height: 82%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(247, 235, 224, 0.2), rgba(204, 158, 74, 0.07) 70%, transparent);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  filter: blur(6px);
+  animation: splash-fade-in 0.9s ease 0.9s both;
+}
+
+.splash-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 0 24px;
+  margin-bottom: 6vh;
+  text-align: center;
+}
+.splash-mask {
+  color: var(--gold);
+  transform: rotate(8deg);
+  animation: splash-rise 0.7s ease 1s both;
+}
+.splash-logo {
+  font-size: clamp(56px, 11vw, 120px);
+  line-height: 1;
+  color: var(--gold);
+  text-shadow: 0 0 40px rgba(204, 158, 74, 0.45);
+  animation: splash-rise 0.8s ease 1.15s both;
+}
+.splash-bulbs {
+  width: min(320px, 70vw);
+  height: 10px;
+  margin: 4px 0;
+  background: radial-gradient(circle, var(--gold) 0 3px, transparent 3.5px) 0 0 / 22px 10px repeat-x;
+  animation:
+    splash-fade-in 0.5s ease 1.5s both,
+    splash-bulbs 1.2s steps(2) 2s infinite;
+}
+.splash-tagline {
+  margin: 0;
+  color: var(--ivory);
+  font-size: clamp(14px, 2.4vw, 17px);
+  font-weight: 500;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  animation: splash-rise 0.7s ease 1.6s both;
+}
+
+/* Stage floor with a pool of light */
+.splash-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20vh;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 82%, var(--gold)), var(--obsidian));
+  border-top: 2px solid rgba(204, 158, 74, 0.5);
+}
+.splash-floor::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: min(80vw, 640px);
+  height: 60%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 0, rgba(204, 158, 74, 0.35), transparent 70%);
+  animation: splash-fade-in 0.9s ease 0.9s both;
+}
+
+/* ---------- The curtains ---------- */
+.splash-curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 52vw;
+  z-index: 2;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.25), transparent 25%, transparent 70%, rgba(0, 0, 0, 0.4)),
+    repeating-linear-gradient(
+      90deg,
+      var(--velvet-dark) 0,
+      var(--velvet) 18px,
+      var(--velvet-light) 30px,
+      var(--velvet) 42px,
+      var(--velvet-dark) 60px
+    );
+  animation-duration: 1.5s;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  animation-delay: 0.45s;
+  animation-fill-mode: both;
+}
+/* Gold fringe along the bottom */
+.splash-curtain::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18px;
+  background:
+    linear-gradient(var(--gold), var(--gold)) top / 100% 4px no-repeat,
+    repeating-linear-gradient(90deg, var(--gold) 0 2px, transparent 2px 5px);
+}
+
+/* When open, each curtain stays gathered at the side like a real stage */
+.splash-curtain-left {
+  left: 0;
+  transform-origin: left center;
+  transform: scaleX(0.16);
+  box-shadow: inset -26px 0 40px -14px rgba(0, 0, 0, 0.6);
+  animation-name: splash-curtain;
+}
+.splash-curtain-right {
+  right: 0;
+  transform-origin: right center;
+  transform: scaleX(0.16);
+  box-shadow: inset 26px 0 40px -14px rgba(0, 0, 0, 0.6);
+  animation-name: splash-curtain;
+}
+
+/* Top border of the stage (valance) with gold-trimmed scallops */
+.splash-valance {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: min(11vh, 86px);
+  background:
+    linear-gradient(180deg, var(--velvet-dark), var(--velvet)),
+    var(--velvet);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.splash-valance::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 26px;
+  background:
+    radial-gradient(circle at 50% 0, transparent 0 20px, var(--gold) 20px 23px, transparent 23.5px) 0 0 / 48px 26px repeat-x,
+    radial-gradient(circle at 50% 0, var(--velvet) 0 20px, transparent 20.5px) 0 0 / 48px 26px repeat-x;
+}
+
+.splash-skip {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  z-index: 4;
+}
+
+/* ---------- Animations ---------- */
+@keyframes splash-curtain {
+  from {
+    transform: scaleX(1);
+  }
+}
+@keyframes splash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+  }
+}
+@keyframes splash-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes splash-bulbs {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 600px) {
+  .splash-skip {
+    top: 12px;
+    right: 12px;
+  }
+  .splash-content {
+    margin-bottom: 10vh;
+  }
+}
