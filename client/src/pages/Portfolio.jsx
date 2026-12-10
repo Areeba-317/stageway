@@ -87,6 +87,12 @@ export default function Portfolio() {
   const show = (f) => (touched[f] ? errors[f] : '')
   const blur = (f) => () => setTouched((t) => ({ ...t, [f]: true }))
   const update = (f) => (e) => setForm((p) => ({ ...p, [f]: e.target.value }))
+  // Age: whole numbers only (no minus sign, decimals or letters), up to 3 digits
+  const updateAge = (e) => {
+    const raw = e.target.value
+    if (raw.includes('-')) return
+    setForm((p) => ({ ...p, age: raw.replace(/\D/g, '').slice(0, 3) }))
+  }
 
   const handleSave = async (e) => {
     e.preventDefault()
@@ -327,7 +333,7 @@ export default function Portfolio() {
                 label="Age"
                 type="number"
                 value={form.age}
-                onChange={update('age')}
+                onChange={updateAge}
                 onBlur={blur('age')}
                 error={show('age')}
               />

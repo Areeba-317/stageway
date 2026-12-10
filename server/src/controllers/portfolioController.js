@@ -51,8 +51,8 @@ exports.update = async (req, res) => {
      }
      if (age !== undefined && age !== null && age !== '') {
           const n = Number(age);
-          if (!Number.isInteger(n) || n < 16 || n > 100)
-               return res.status(400).json({ message: 'Age must be a whole number between 16 and 100' });
+          if (!Number.isInteger(n) || n < 16 || n > 85)
+               return res.status(400).json({ message: 'Age must be a whole number between 16 and 85' });
           p.age = n;
      }
      if (languages !== undefined) {

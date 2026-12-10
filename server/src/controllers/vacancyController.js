@@ -5,6 +5,8 @@ const Application = require('../models/Application');
 const FIELDS = ['title', 'description', 'roleType', 'gender', 'ageMin', 'ageMax',
      'tone', 'location', 'compensation', 'deadline'];
 
+const MAX_AGE = 84;
+
 const pick = (body) => {
      const o = FIELDS.reduce((acc, k) => (body[k] !== undefined ? { ...acc, [k]: body[k] } : acc), {});
      if (typeof o.tone === 'string') {
@@ -21,8 +23,18 @@ function validate(data, partial = false) {
           if (typeof data.title !== 'string' || !data.title.trim()) return 'Title is required';
      if (!partial || data.description !== undefined)
           if (typeof data.description !== 'string' || !data.description.trim()) return 'Description is required';
+
+     // Each age must be a whole number from 0 to MAX_AGE (85 and above is rejected)
+     for (const k of ['ageMin', 'ageMax']) {
+          if (data[k] != null && data[k] !== '') {
+               const v = Number(data[k]);
+               if (!Number.isInteger(v) || v < 0 || v > MAX_AGE)
+                    return `Age must be a whole number between 0 and ${MAX_AGE}`;
+          }
+     }
      if (data.ageMin != null && data.ageMax != null && Number(data.ageMin) > Number(data.ageMax))
           return 'Minimum age cannot be greater than maximum age';
+
      if (data.tone && !Vacancy.TONES.includes(data.tone))
           return `Tone must be one of: ${Vacancy.TONES.join(', ')}`;
      if (data.deadline && (isNaN(new Date(data.deadline)) || new Date(data.deadline) < new Date()))
@@ -109,6 +121,8 @@ exports.listOpen = async (req, res) => {
      const maxAge = num(req.query.ageMax);
      if ((minAge !== null && isNaN(minAge)) || (maxAge !== null && isNaN(maxAge)))
           return res.status(400).json({ message: 'Age filters must be numbers' });
+     if ((minAge !== null && (minAge < 0 || minAge > MAX_AGE)) || (maxAge !== null && (maxAge < 0 || maxAge > MAX_AGE)))
+          return res.status(400).json({ message: `Age filters must be between 0 and ${MAX_AGE}` });
      if (minAge !== null && maxAge !== null && minAge > maxAge)
           return res.status(400).json({ message: 'ageMin cannot be greater than ageMax' });
      if (gender && !['any', 'male', 'female'].includes(gender))
