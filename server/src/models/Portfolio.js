@@ -13,7 +13,7 @@ const videoSchema = new mongoose.Schema({
 const portfolioSchema = new mongoose.Schema({
      user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, unique: true },
      name: { type: String, required: true, trim: true, maxlength: 80 },
-     age: { type: Number, required: true, min: 16, max: 85 },
+     age: { type: Number, required: true, min: 16, max: 100 },
      bio: { type: String, trim: true, maxlength: 1000, default: '' },
      photoUrl: String,
      photoKey: String,

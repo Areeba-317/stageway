@@ -5,7 +5,7 @@ const Application = require('../models/Application');
 const FIELDS = ['title', 'description', 'roleType', 'gender', 'ageMin', 'ageMax',
      'tone', 'location', 'compensation', 'deadline'];
 
-const MAX_AGE = 84;
+const MAX_AGE = 100;
 
 const pick = (body) => {
      const o = FIELDS.reduce((acc, k) => (body[k] !== undefined ? { ...acc, [k]: body[k] } : acc), {});
